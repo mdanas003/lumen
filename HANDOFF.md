@@ -2,6 +2,10 @@
 
 ## Laptop
 
+### 2026-12-17 (late night 4: Home button, speech errors)
+- **Done:** the Lumen logo now goes Home (Read page, no reading open, so the welcome screen with "Find my reading style" shows); before, the welcome screen couldn't be reached once a reading was open. Speech errors explained by `speechErrorMessage` in `js/learn.js` (used by read-along and dictation, which used to fail silently). sw cache `lumen-v7`. Deployed.
+- **Found:** Chrome's speech recognition reports `network` in browsers without Google's speech service (Chromium, Brave, Opera, the Claude app's browser pane), even when online. On-device recognition (`processLocally`) reported unavailable in the pane. Record the demo in Google Chrome or Microsoft Edge.
+
 ### 2026-12-17 (late night 3: repo public, demo script)
 - **Done:** made `mdanas003/lumen` **public** (`gh repo edit --visibility public`) after scanning the full git history for keys, connection strings and `.env` files (none found). Added `docs/DEMO-SCRIPT.md`, a one-page 10-step DO/SAY script with the exact checkpoint text. `docs/SUBMISSION.md` checklist now has the repo link and points to the script. Global `~/.claude/CLAUDE.md` project list updated to say the repo is public.
 - **Decided:** user asked to make the repo public now.
