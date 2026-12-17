@@ -2,7 +2,7 @@
 
 **Lumen turns any reading (pasted text, a PDF, or a photo of a worksheet) into something every student can read, hear and remember.**
 
-**Live demo: https://lumen-woad-two.vercel.app**
+**Live demo: https://lumen-woad-two.vercel.app** · See the school side in one click: https://lumen-woad-two.vercel.app/#demo (sets up a sample class on your device)
 
 Built for **Ryze Hacks 2026**. Track: **Accessible Education**. It also fits AI in Education and Wellbeing & Productivity.
 

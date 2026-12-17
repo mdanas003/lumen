@@ -75,7 +75,7 @@ javascript, html5, css3, postgresql, neon, wikipedia-api, openai-api, gemini-api
 ---
 
 ## Demo video script (about 3 minutes)
-Record in Chrome with sound and the microphone on, and Focus Shield installed. The slides are in the pitch deck (one per segment) if you want a title card between parts.
+**The full step-by-step guide, with exact clicks and the text to type at every checkpoint, is in [DEMO-GUIDE.md](DEMO-GUIDE.md).** Set up the sample class first by opening https://lumen-woad-two.vercel.app/#demo in Chrome.
 
 1. **0:00 Hook (15 s).** "One in five students struggles to read their homework, studies next to TikTok, and can now paste any answer from AI. Meet Lumen."
 2. **0:15 Find my reading style (20 s).** Welcome page, then "Find my reading style". Pick fonts and spacing quickly, then "Use my style". The reader changes.
@@ -84,5 +84,5 @@ Record in Chrome with sound and the microphone on, and Focus Shield installed. T
 5. **1:25 Homework coach (45 s).** In the Class tab as a student, start the teacher's homework. Show the question decoder and the stage 1 checkpoint, a part being written, the draft hiding for the from-memory check. Then **Talk it through**: Lumen asks a spoken question about your own answer, reply out loud, show the result. Hand it in.
 6. **2:10 Teacher view (15 s).** Switch to the teacher: the submission shows the writing record (typed vs pasted, checkpoints) and how well the student explained it.
 7. **2:25 Focus (20 s).** Focus → "Stressed": a shorter session and breathing. Start, open YouTube: the calm block page. Open Khan Academy: it works.
-8. **2:45 Free by design (10 s).** Show the AI pill and the Tutor: "Claude first, then free models, then Wikipedia. It works with no AI at all and costs nothing to run."
+8. **2:45 Free by design (10 s).** Ask the Tutor "What is chlorophyll?" in offline mode: "Lumen can use Claude, ChatGPT, Gemini or free models, and it works with no AI at all, so it costs nothing to run."
 9. **2:55 Close (5 s).** "Lumen: read it your way, learn it yourself. Free, private, and made for every student."
