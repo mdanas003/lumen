@@ -3,6 +3,8 @@ import { simplify, keyPoints, makeCards, stats, paragraphs } from "./offline.js"
 import { newCard, review, dueCards, mastery, shuffle } from "./srs.js";
 import { Speaker } from "./speech.js";
 import { syllabify } from "./syllables.js";
+import { initReadAlong } from "./readalong.js";
+import * as progress from "./progress.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -182,6 +184,7 @@ function renderLibrary() {
 
 function openDoc(id) {
   speaker.stop();
+  readAlongStop();
   state.currentId = id;
   state.view = "original";
   state.startWord = 0;
@@ -340,6 +343,8 @@ function fillVoices() {
   sel.innerHTML = `<option value="">Auto voice</option>` + voices.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name.replace(/^Microsoft |^Google /, ""))} (${esc(v.lang)})</option>`).join("");
   if (keep && voices.some((v) => v.voiceURI === keep)) sel.value = keep;
 }
+
+function readAlongStop() { try { readAlong?.stop(); } catch { /* not started yet */ } }
 
 /* ---------- Word help ---------- */
 const pop = $("#wordPop");
@@ -519,6 +524,7 @@ function startReview() {
       const idx = d.cards.findIndex((x) => x.id === c.id);
       d.cards[idx] = review(d.cards[idx], g);
       store.save();
+      progress.log("cards");
       queue.shift();
       if (g === "again") queue.push(d.cards[idx]);
       else n++;
@@ -571,6 +577,7 @@ function startQuiz() {
       const idx = d.cards.findIndex((x) => x.id === c.id);
       d.cards[idx] = review(d.cards[idx], right ? "good" : "again");
       store.save();
+      progress.log("cards");
       $("#nextQ").hidden = false;
       $("#nextQ").focus();
     };
@@ -852,6 +859,7 @@ function bind() {
   $$(".view-switch button").forEach((b) => b.addEventListener("click", () => {
     if (b.disabled) return;
     speaker.stop();
+    readAlongStop();
     state.view = b.dataset.view;
     state.startWord = 0;
     renderDoc();
@@ -918,6 +926,33 @@ function bind() {
   $("#askBtn").addEventListener("click", doAsk);
 }
 
+/* ---------- Shared context for feature modules ---------- */
+const ctx = {
+  $, $$, esc, toast, speaker, store, state, current, ai, busy, confetti,
+  wordEls: () => wordEls,
+  words: () => paraModel.flatMap((p) => p.words.map((w) => ({ text: p.text.slice(w.start, w.end), i: w.i }))),
+  speechLang: () => {
+    const l = state.view === "adapted" ? current()?.adapted?.language : "English";
+    return { en: "en-US", es: "es-ES", fr: "fr-FR", ar: "ar-SA", hi: "hi-IN", ur: "ur-PK", bn: "bn-IN", pt: "pt-BR", zh: "zh-CN", sw: "sw-KE", tl: "fil-PH", uk: "uk-UA" }[langCode(l || "English")] ?? "en-US";
+  },
+  openStudy, closeStudy,
+  stage: () => stage,
+  addPracticeCards(list) {
+    const d = current();
+    if (!d) return;
+    d.cards = [...(d.cards ?? []), ...list.map((w) => newCard({ id: uid(), q: `Read this word aloud, then tap "Hear it" to check: ${w}`, a: syllabify(w).join(" · "), wrong: [] }))];
+    store.save();
+    renderStudyPanel();
+    renderLibrary();
+  },
+  applyComfort: (c) => { comfort = { ...comfort, ...c }; applyComfort(true); },
+  getComfort: () => ({ ...comfort }),
+  setRate: (r) => { $("#rate").value = r; $("#rateOut").textContent = `${Number(r).toFixed(1)}x`; localStorage.setItem("lumen.rate", r); },
+  render, openDoc, addDocRaw: (doc) => { state.docs.unshift(doc); openDoc(doc.id); },
+  progress,
+};
+export { ctx };
+
 /* ---------- Start ---------- */
 const rate = localStorage.getItem("lumen.rate");
 if (rate) { $("#rate").value = rate; $("#rateOut").textContent = `${Number(rate).toFixed(1)}x`; }
@@ -929,4 +964,5 @@ fillVoices();
 speaker.onVoices(fillVoices);
 checkAI();
 paintFocus();
+const readAlong = initReadAlong(ctx);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
