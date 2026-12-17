@@ -2,6 +2,12 @@
 
 ## Laptop
 
+### 2026-12-17 (evening: product iteration)
+- **Done:** Added four features, each in its own module: read-along coach (`js/readalong.js`, `js/align.js` aligner with tests); focus sessions with a mood check-in, breathing, Study Hub, block list and strict mode (`js/focus.js`); the Focus Shield MV3 extension (`extension/`, zip at `downloads/lumen-focus-shield.zip`, install page `shield.html`); the "Find my reading style" wizard (`js/wizard.js`); share links and the progress dashboard (`js/share.js`, `js/progress.js`). 16 unit tests pass. Redeployed to https://lumen-woad-two.vercel.app.
+- **Decided:** The user wants the repo kept **private** for now and to keep improving the product before going public. They chose all four features. Blocking phone apps (like Regain) isn't possible from a web app: it's a browser extension now, with an Android app on the roadmap.
+- **Found:** Tested the extension end to end in headless Edge (`--load-extension` plus DevTools protocol): YouTube blocked during focus, Wikipedia allowed, strict mode works, everything unblocked after the session. A start/stop race left rules behind; fixed by handling messages one at a time and re-checking the session before adding rules. Read-along was tested with a simulated recognizer only (the app's browser pane has no mic), so test it with a real mic in Chrome. Windows PowerShell 5.1 breaks `git commit -m` messages that contain double quotes: commit through Bash with `-F -`.
+- **Next:** Real-mic test of read-along in Chrome; install Focus Shield in the user's Chrome for the video; set `ANTHROPIC_API_KEY`; record the video (new script in `docs/SUBMISSION.md`); the user submits on Devpost with their Ryze ID.
+
 ### 2026-12-17
 - **Done:** Built Lumen from scratch in `D:\Hackathons\lumen` (repo `mdanas003/lumen`, branch `main`): static reader UI, offline text engine, spaced repetition, read-aloud, Claude API function `api/ai.js`, dev server with `LUMEN_MOCK_AI=1` mock mode, 8 unit tests passing. Tested in the browser: offline simplify, flashcards, quiz, presets, dictionary lookup, add-reading, mobile layout, word highlighting (with a simulated voice), and the AI screens (mock).
 - **Decided:** Primary track is Accessible Education. No build step, plain JS. Every feature has an offline fallback, so judges can use it without a key. Model `claude-opus-5-5` at low effort.

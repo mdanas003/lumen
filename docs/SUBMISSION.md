@@ -7,63 +7,69 @@
 - [ ] Click **Join hackathon** on ryzehacks.devpost.com.
 - [x] Deployed: https://lumen-woad-two.vercel.app
 - [ ] Set `ANTHROPIC_API_KEY` on Vercel so judges see the AI features. Offline mode still works without it.
-- [ ] Make the GitHub repo public (or add the judges), then paste the link.
+- [ ] Decide on repo visibility (public or shared with judges), then paste the link.
+- [ ] Install Focus Shield in your own Chrome (https://lumen-woad-two.vercel.app/shield.html) for the video.
 - [ ] Record the demo video (script below) and upload it to YouTube (unlisted is fine).
-- [ ] Add 3–5 screenshots: the welcome page, the dyslexia preset with the ruler, the simplified version with key points, a flashcard, the quiz result.
+- [ ] Screenshots: the reading-style wizard, the dyslexia reader with the ruler, read-along with green and underlined words plus its results, the Focus Shield block page, and the progress dashboard.
 - [ ] Track: **Accessible Education**. Fill in the form fields below and paste your Ryze ID.
 
 ## Tagline (short description)
-Read, hear and remember anything: an accessible study reader that adapts any reading to every student.
+Read, hear, practise and focus: an accessible study companion that adapts any reading to every student.
 
 ## Inspiration
-About one in five students has a reading difficulty such as dyslexia, ADHD or low vision, and millions more study in a second language. Their homework still arrives as dense PDFs and photocopied worksheets. The tools that help are scattered across different apps, often paid, and usually need a fast laptop and an account. We wanted one free, simple place where any reading becomes readable.
+About one in five students has a reading difficulty such as dyslexia, ADHD or low vision, and millions more study in a second language. They get the same dense PDFs as everyone else, then try to study on the same device that holds YouTube, Instagram and TikTok. The tools that help are scattered across paid apps, and the most powerful one, an adult listening to you read aloud and helping with the words you stumble on, is something most students rarely get. We wanted to put all of it in one free place.
 
 ## What it does
-Paste text, open a PDF, or snap a photo of a worksheet, and Lumen turns it into a reading that fits you:
-- **Comfort reader:** dyslexia-friendly fonts, spacing, page colours, colour overlays, a reading ruler, bold word starts and syllable breaks, with one-tap presets for Dyslexia, Low vision and ADHD focus.
-- **Read aloud:** each word lights up as it's spoken. Click any word to start there.
-- **Simplify:** rewrite the reading for age 8, 12, 16 or expert, translate it into 12 languages, and get the key points.
-- **Word help:** double-click a word for a simple meaning in context, its pronunciation and an example.
-- **Remember it:** flashcards with spaced repetition and a quick quiz.
-- **Ask:** select a confusing sentence and ask about it.
-- **Focus timer:** Pomodoro sessions with gentle break ideas.
+**Read it your way.** Paste text, open a PDF or snap a photo of a worksheet. A one-minute **"Find my reading style"** setup shows the same text in different fonts, spacing and colours, asks which is easier, checks your reading speed, and sets everything up for you: dyslexia-friendly fonts, spacing, page colours, overlays, a reading ruler and syllable breaks. Lumen can **read aloud** with each word highlighted, **simplify** the text for age 8, 12 or 16, **translate** it into 12 languages, and explain any word you double-click.
 
-Every feature also works **offline, with no account and no AI**, so Lumen still helps on a cheap school Chromebook with bad Wi-Fi.
+**Practise reading aloud with a coach.** Press **Read along** and read to Lumen. It listens and follows: words you read turn green, skipped words get underlined, and you get your **words per minute**, accuracy, a chart of your progress, and the exact words to practise (which become flashcards in one tap). Teachers measure reading fluency this way, but it normally needs an adult listening one-to-one.
+
+**Remember it.** Flashcards with spaced repetition, a quick quiz, and an Ask box for confusing sentences. Teachers can **share a reading and its flashcards as one link**, with no accounts and no server.
+
+**Stay focused and well.** Every focus session starts with "How are you feeling?". Stressed students get a shorter session and a guided breathing exercise first. The **Lumen Focus Shield** browser extension blocks distracting sites only during the session, showing a calm "this can wait" page with the time left. **Strict mode** allows only Lumen and the student's study tools. Need a break? A 15-second wait unlocks a 5-minute pause: enough friction to break the habit, without locking anyone out. The **Study Hub** keeps learning tools one click away, and **Progress** shows your streak, focus minutes, cards mastered, fluency trend and mood history.
+
+Everything except the AI rewriting works **offline, with no account**, so Lumen still helps on a cheap Chromebook with bad Wi-Fi.
 
 ## How we built it
-Lumen is plain HTML, CSS and JavaScript modules with no build step, so it loads fast on low-end devices. Read-aloud uses the Web Speech API, matching word-boundary events to the words on screen, with a timing fallback for voices that don't send them. PDFs open with pdf.js. The library and flashcard progress live in localStorage, and a service worker makes it installable and usable offline.
-
-The AI features run through one serverless function that calls Claude (Anthropic) for rewriting, translation, definitions in context, flashcards with believable wrong answers, explanations, and reading text from photos. It has input-size limits, a rate limit, and a prompt that treats the student's reading as data rather than instructions. The offline engine (plain-word swaps, splitting long sentences at natural joins, extractive key points, definition and fill-in-the-gap flashcards, Flesch-Kincaid grade level, and Leitner spaced repetition) is pure JavaScript with unit tests.
+- **Web app:** plain HTML, CSS and JavaScript modules with no build step, so it's fast on low-end devices. It's an installable web app with a service worker for offline use, and the library, progress and settings live in localStorage.
+- **Read-along coach:** the Web Speech recognition API plus our own forgiving word aligner. It matches spoken words to the text with fuzzy matching (recognizers mishear plurals and long words), marks skips, ignores filler words, and re-syncs after a skipped line by matching two words in a row. The aligner is unit tested.
+- **Read aloud:** Web Speech synthesis, one paragraph at a time, matching word-boundary events to on-screen words, with a timing fallback for voices that don't send them.
+- **Focus Shield:** a Manifest V3 extension using `declarativeNetRequest` redirect rules that switch on for exactly the session length (with `chrome.alarms` to end them). It only accepts commands from Lumen's own pages, through a content-script bridge, and handles messages one at a time so a start and a stop can never interleave. We tested it end to end in a headless browser: blocked during focus, study tools allowed, strict mode, and unblocked afterwards.
+- **Share links:** the reading and its cards are compressed with the browser's `CompressionStream` (deflate) into the URL fragment, which never reaches a server. A full lesson with 8 flashcards fits in about 1,300 characters.
+- **AI:** one serverless function calling Claude (Anthropic) for rewriting, translation, definitions in context, flashcards with believable wrong answers, explanations and photo transcription. It has size limits, a rate limit, and a prompt that treats the reading as data rather than instructions.
+- **Offline engine:** plain-word swaps, splitting long sentences at natural joins, extractive key points, definition and fill-in-the-gap flashcards, Flesch-Kincaid grade level, and Leitner spaced repetition, all in pure JavaScript with tests.
 
 ## Challenges we ran into
-- Keeping the highlighted word in sync with speech across browsers: some voices never send word-boundary events, so we added a timing estimate that takes over automatically.
-- Browsers cut off long utterances, so Lumen speaks one paragraph at a time and keeps the word index continuous.
-- Making the offline flashcards genuinely useful without AI: we detect definition sentences ("X is ...") and use frequency-ranked key terms for fill-in-the-gap cards and distractors.
+- **Following a child reading aloud.** Speech recognizers revise their guesses, mishear words and drop filler. We built an aligner that commits only final results, shows interim ones as previews, and recovers when a reader skips a whole line.
+- **Blocking without being a jailer.** Hard blocks make students uninstall the tool. We chose a calm block page, study tools that always work, and a short wait before a pause: a little friction is enough to interrupt a habit.
+- **Race conditions in the extension:** a start and a stop arriving close together could leave sites blocked after a session. We found it in end-to-end testing and fixed it by handling messages one at a time.
+- **Accessibility details:** our bold-word-start markup made screen readers read words in halves. We now add it only when that feature is on.
 
 ## Accomplishments that we're proud of
-- A full reading toolkit that works with zero setup: no sign-up, no key, no install.
+- A read-along coach that gives every student something they usually get only one-to-one with an adult.
+- A full reading, study and focus toolkit that works with zero setup: no sign-up, no key, no install.
 - Real accessibility work: keyboard shortcuts, visible focus, screen-reader labels, reduced-motion support, and right-to-left layout for Arabic and Urdu.
 
 ## What we learned
-Accessibility is many small details (line width, letter spacing, a ruler, a slower voice) that add up to a big difference for the reader. Designing for the hardest case (no internet, no AI) made the whole app simpler and faster for everyone.
+Accessibility is many small details that add up. Wellbeing features work better as gentle nudges than as hard rules. And designing for the hardest case (no internet, no AI, an old laptop) made the whole product faster and simpler.
 
 ## What's next for Lumen
-- Teacher mode: share a reading as a link with the flashcards already made.
-- Progress insights: streaks, words read, cards mastered.
-- On-device AI models, so smart rewriting works offline too.
+- Publish Focus Shield to the Chrome Web Store, and build an Android app that blocks distracting **apps** during focus.
+- An opt-in teacher view of class reading fluency over time.
+- On-device AI, so smart rewriting works offline too.
 
 ## Built with
-javascript, html5, css3, web-speech-api, pdf.js, claude, anthropic-api, vercel, service-worker, localstorage
+javascript, html5, css3, web-speech-api, speech-recognition, chrome-extension, manifest-v3, declarativenetrequest, pdf.js, compression-streams, claude, anthropic-api, vercel, service-worker, localstorage
 
 ---
 
-## Demo video script (about 2.5 minutes)
-Record the screen at 1440×900 in Chrome with sound on.
+## Demo video script (about 3 minutes)
+Record in Chrome with sound and the microphone on, and Focus Shield installed.
 
-1. **0:00 Hook (15 s).** "One in five students struggles to read their homework. This is the kind of text they get." Show the photosynthesis sample. Point at "Grade 14 reading level".
-2. **0:15 Comfort (30 s).** Open Comfort, then tap the **Dyslexia** preset: font, spacing, cream page, syllables. Turn on the **reading ruler** and move it. Tap **Low vision**, then back to **Dyslexia**.
-3. **0:45 Read aloud (25 s).** Press Space: words light up. Click a word further down to jump there. Slow the speed.
-4. **1:10 Simplify (30 s).** Choose Age 12, then Simplify. Show the rewritten text and key points. Switch the language to Spanish and simplify again. Toggle Original/Simplified.
-5. **1:40 Word help (10 s).** Double-click "chlorophyll" to show its meaning and pronunciation.
-6. **1:50 Remember (30 s).** Study tab: Make flashcards, flip one, grade it, then take the quiz with the 1–4 keys and finish with confetti. Show the mastery ring.
-7. **2:20 Close (15 s).** Add reading, then snap a photo of a worksheet. Turn off Wi-Fi: it still works. "Lumen: read, hear and remember anything. Free, private, and made for every student."
+1. **0:00 Hook (15 s).** "One in five students struggles to read their homework, and then tries to study next to YouTube. Meet Lumen."
+2. **0:15 Find my reading style (25 s).** Welcome page, then "Find my reading style". Pick fonts and spacing quickly, then show the summary and "Use my style". The reader changes.
+3. **0:40 Read aloud and simplify (30 s).** Press Space: words light up. Simplify to Age 12 and show the key points. Double-click "chlorophyll" for its meaning.
+4. **1:10 Read-along coach (40 s).** Press Read along and read two sentences aloud, deliberately skipping a few words. Green words follow you, and skipped words are underlined. Stop: show words per minute, accuracy, words to practise, then "Add these words to my flashcards".
+5. **1:50 Focus (40 s).** Click Focus and choose "Stressed": a 15-minute session and breathing (show 5 seconds). Start. Open YouTube to show the calm block page with the timer. Open Khan Academy: it works. Show the extension popup's 15-second pause.
+6. **2:30 Share and progress (20 s).** Share the reading with a teacher link and open it in a new window. Then Progress: streak, focus chart, fluency line, moods.
+7. **2:50 Close (10 s).** "Lumen: read it your way, practise out loud, and stay focused. Free, private, and made for every student."
