@@ -3,6 +3,7 @@
 import { makeCards, keywords, stats } from "./offline.js";
 import { newCard, shuffle } from "./srs.js";
 import { chunkReading, copiedRatio, coverage, recap } from "./coach.js";
+import { judge } from "./aicheck.js";
 
 const WIKIS = [
   { host: "simple.wikipedia.org", label: "Simple English Wikipedia" },
@@ -184,7 +185,7 @@ export function initLearn(ctx) {
         const cov = coverage(ta.value, terms);
         root.querySelectorAll("[data-term]").forEach((c) => c.classList.toggle("on", cov.used.includes(c.dataset.term)));
       });
-      root.querySelector("#jCheck").addEventListener("click", () => {
+      root.querySelector("#jCheck").addEventListener("click", async (ev) => {
         const txt = ta.value;
         const n = txt.split(/\s+/).filter(Boolean).length;
         const cov = coverage(txt, terms);
@@ -192,8 +193,15 @@ export function initLearn(ctx) {
         const fb = root.querySelector("#jFb");
         if (n < 25) fb.textContent = `Keep going: ${n} words so far. Aim for at least 25.`;
         else if (copied > 0.35) fb.textContent = "Lots of this is copied from the text. Close the text in your head and say it your own way: it's how it sticks.";
-        else if (cov.ratio < 0.34) fb.textContent = `Good start! Can you also mention: ${cov.missing.slice(0, 3).join(", ")}?`;
-        else { fb.textContent = `Great explanation: you used ${cov.used.length} key words in your own words.`; root.querySelector("#jNext").disabled = false; ctx.confetti?.(); }
+        else {
+          ev.target.disabled = true; fb.textContent = ctx.state.ai ? "Checking your explanation..." : "";
+          const verdict = await judge(ctx, { question: `Explain "${j.doc.title}" in your own words, as if to a younger friend.`, reference: j.doc.text.slice(0, 4000), answer: txt });
+          ev.target.disabled = false;
+          const pass = () => { root.querySelector("#jNext").disabled = false; ctx.confetti?.(); };
+          if (verdict) { fb.textContent = verdict.feedback || (verdict.ok ? "Great explanation!" : "Nearly: add the main idea."); if (verdict.ok) pass(); }
+          else if (cov.ratio < 0.34) fb.textContent = `Good start! Can you also mention: ${cov.missing.slice(0, 3).join(", ")}?`;
+          else { fb.textContent = `Great explanation: you used ${cov.used.length} key words in your own words.`; pass(); }
+        }
       });
       root.querySelector("#jNext").addEventListener("click", () => { j.explained = ta.value; j.at++; draw(j); });
     } else {

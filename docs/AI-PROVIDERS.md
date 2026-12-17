@@ -10,6 +10,17 @@ Consumer subscriptions (Claude Pro/Max, ChatGPT Plus, Google AI Pro/Gemini) **do
 
 With no keys at all, the tutor still answers, in this order: on-device AI (Chrome's built-in model, if the computer supports it), then Lumen's own server model (only if the school's deployment has a key), then a free answer from Simple English Wikipedia with a button to turn it into a step-by-step lesson. **The cost to Lumen is zero by default.**
 
+## Lumen's own server AI (free for everyone)
+`api/ai.js` works with whichever keys are set on Vercel and tries them in this order, moving on when one hits a limit or fails:
+
+| Env variable | Provider | Default model (override with) | Cost |
+|---|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude | `claude-opus-5-5` | Paid per use |
+| `GROQ_API_KEY` | Llama on Groq | `llama-3.3-70b-versatile` (`GROQ_MODEL`) | Free tier |
+| `GEMINI_API_KEY` | Gemini | `gemini-3.8-flash` (`GEMINI_MODEL`) | Free tier (Google may use free-tier data to improve its products) |
+
+With a free Groq key alone, every visitor gets AI simplifying, word help, flashcards, tutor chat, AI-judged checkpoints and talk-it-through questions, at no cost to us. Reading photos needs Claude or Gemini. If every server provider is busy, the app falls back to its offline tools.
+
 ## Default priority order
 
 | # | Provider | Default model (editable; "Newest model" asks the provider) | Free plan | Why it's here |
@@ -21,8 +32,8 @@ With no keys at all, the tutor still answers, in this order: on-device AI (Chrom
 | 5 | Mistral | `mistral-small-latest` | Yes | Free tier and strong multilingual support (French, Spanish and more). |
 | 6 | DeepSeek | `deepseek-chat` | Low cost | Very cheap, strong at maths and step-by-step reasoning. |
 | 7 | OpenRouter | `openrouter/free` | Yes | One key reaches many free models; a last online safety net. |
-| 8 | On-device AI (Chrome) | built in | Free | Private and offline, but a small model, so it comes after the cloud models. |
-| 9 | Lumen's server | `claude-opus-5-5` | School pays | Only if a school sets `ANTHROPIC_API_KEY` on its deployment. |
+| 9 | On-device AI (Chrome) | built in | Free | Private and offline, but a small model, so it comes after the cloud models. |
+| 8 | Lumen's server | whichever server key is set (see above) | Free for students | Free built-in AI when the deployment has a Groq/Gemini/Claude key. |
 | — | Wikipedia (Simple English) | — | Free | Always available. Not a chatbot, but a reliable free explanation. |
 
 Students and schools can reorder, turn off, or change the model for any provider in **Tutor → Connect AI accounts**.
@@ -58,6 +69,8 @@ All providers get the same tutoring rules (teach in small steps, check understan
 The tutor is one layer. The homework coach adds the others:
 - Work happens in five stages (understand → ideas → plan → write → review), and each stage ends with a checkpoint about that stage.
 - While writing, the draft is hidden at each checkpoint and the student explains it from memory.
+- **Talk it through:** after writing, the student answers 2 spoken follow-up questions about their own answer (AI-written when AI is on, otherwise built from their draft). The result goes to the teacher and is required before handing in class homework.
+- **AI-judged checkpoints:** with AI on, "explain it in your own words" checkpoints are judged for understanding, not just key words, with a hint when the reply misses the idea. Offline, a key-word check is used.
 - A writing record (typed vs pasted, time spent, text copied from the source, checkpoints passed) goes to the teacher with the answer. Teachers can turn pasting off.
 
 No tool can make AI misuse impossible. Lumen makes doing the work yourself the easiest path, and makes the process visible.

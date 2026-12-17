@@ -556,3 +556,12 @@ blockquote { margin: 0; padding: 10px 16px; border-left: 4px solid var(--teal); 
   .subs { display: block; overflow-x: auto; }
   .page-head h1 { font-size: 28px; }
 }
+
+/* Talk it through */
+.viva { border: 2px solid var(--teal); background: var(--teal-soft); border-radius: 18px; padding: 14px 18px; display: grid; gap: 10px; }
+.viva h3 { margin: 0; }
+.viva p { margin: 0; }
+.viva-q { font-size: 18px; }
+.viva.done.strong { border-color: #2e8b57; background: #e8f6ee; }
+.viva.done.some { border-color: #d19a1d; background: #fdf3dc; }
+.viva.done.unclear { border-color: #c0392b; background: #fbe4e1; }

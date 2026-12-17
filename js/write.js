@@ -5,6 +5,8 @@ import { stats, splitSentences, keyPoints } from "./offline.js";
 import { shuffle } from "./srs.js";
 import { decodeQuestion, TEMPLATES, commandCheck, copiedRatio, coverage, newProcess, trackInput, integrity, ownWorkChecks, explainMatches } from "./coach.js";
 import { dictate } from "./learn.js";
+import { vivaHTML, wireViva, LEVEL } from "./viva.js";
+import { judge } from "./aicheck.js";
 
 const KEY = "lumen.homework";
 const STAGES = ["Understand", "Ideas", "Plan", "Write", "Review"];
@@ -161,14 +163,16 @@ export function initWrite(ctx) {
       <div class="row"><button class="btn" id="hearAll">🔊 Read my answer to me</button><button class="btn" id="lt">Check spelling and grammar</button></div>
       <p class="muted small">Spelling and grammar uses the free LanguageTool service, which receives your text to check it.</p>
       <div id="ltOut" aria-live="polite"></div>
+      ${vivaHTML(hw, esc)}
       <h3>Your writing record</h3>
       <div class="integrity ${integ.level}"><b>${integ.level === "ok" ? "Written by you ✓" : integ.level === "check" ? "Worth a look" : "Lots of this wasn't written here"}</b>
+        ${hw.viva?.result ? `<span>Talk it through: ${LEVEL[hw.viva.result.level]}</span>` : ""}
         <span>${integ.minutes} min writing · ${Math.round((1 - integ.pastedShare) * 100)}% typed or spoken · ${hw.process.pastes.length} paste${hw.process.pastes.length === 1 ? "" : "s"} · ${Object.keys(hw.passed).length} checkpoints passed</span>
         ${integ.notes.length ? `<span>${esc(integ.notes.join("; "))}</span>` : ""}
         <small>${hw.assignmentId ? "Your teacher sees this record with your answer." : "If you share this with a teacher, this record goes with it."}</small></div>
       <details class="peek" open><summary>My answer</summary><div class="final">${hw.draft.map((t) => `<p>${esc(t)}</p>`).join("")}</div></details>
       <div class="row">${done ? "" : `<button class="btn" id="edit">← Edit a part</button>`}<button class="btn" id="copy">Copy my answer</button>
-      ${hw.assignmentId ? `<button class="btn primary" id="submit">${done ? "Submit again" : "Submit to my teacher"}</button>` : done ? "" : `<button class="btn primary" id="finish">I'm finished</button>`}</div>`;
+      ${hw.assignmentId ? `<button class="btn primary" id="submit" ${hw.viva?.result ? "" : "disabled title=\"Talk it through first\""}>${done ? "Submit again" : "Submit to my teacher"}</button>` : done ? "" : `<button class="btn primary" id="finish">I'm finished</button>`}</div>`;
   }
 
   /* ---------- Behaviour for each stage ---------- */
@@ -267,10 +271,17 @@ export function initWrite(ctx) {
         box.innerHTML = `<label>${esc(checks[0]?.q ?? "In one sentence, what did this part say?")}<textarea id="sum" rows="2"></textarea></label><div id="ck4mc"></div><button class="btn primary" id="ckDone">Check</button>`;
         let mcOk = !checks[1];
         if (checks[1]) mc(box.querySelector("#ck4mc"), checks[1], () => (mcOk = true));
-        box.querySelector("#ckDone").addEventListener("click", () => {
+        let aiNo = 0;
+        box.querySelector("#ckDone").addEventListener("click", async (ev) => {
           const reply = box.querySelector("#sum").value;
-          if (!explainMatches(reply, checks[0]?.expectTerms ?? [])) { fb.textContent = "Try again: mention what your paragraph is about (a key word from it)."; return; }
+          const offlineOk = explainMatches(reply, checks[0]?.expectTerms ?? []);
           if (!mcOk) { fb.textContent = "Answer the multiple-choice question too."; return; }
+          ev.target.disabled = true;
+          const j = await judge(ctx, { question: "In one sentence, what does your paragraph say?", reference: ta.value, answer: reply });
+          ev.target.disabled = false;
+          if (j && !j.ok && !(aiNo >= 1 && offlineOk)) { aiNo++; fb.textContent = j.feedback || "Not quite: what is your paragraph mainly about?"; return; }
+          if (!j && !offlineOk) { fb.textContent = "Try again: mention what your paragraph is about (a key word from it)."; return; }
+          if (j?.ok) toast(j.feedback || "Nice, that matches what you wrote.");
           hw.passed[`part${hw.part}`] = Date.now();
           if (hw.part + 1 < hw.plan.length) { hw.part++; save(); open(hw.id); }
           else next(hw);
@@ -279,6 +290,7 @@ export function initWrite(ctx) {
     },
     (hw) => {
       const text = () => hw.draft.join("\n\n");
+      wireViva(ctx, root, hw, save, () => open(hw.id));
       root.querySelector("#hearAll").addEventListener("click", () => ctx.speaker.say(text()));
       root.querySelector("#lt").addEventListener("click", (e) => ctx.busy(e.target, () => grammar(text())));
       root.querySelector("#edit")?.addEventListener("click", () => { hw.stage = 3; hw.part = 0; save(); open(hw.id); });
@@ -286,7 +298,7 @@ export function initWrite(ctx) {
       root.querySelector("#finish")?.addEventListener("click", () => { hw.status = "done"; hw.passed.review = Date.now(); save(); ctx.confetti?.(); ctx.pages.plan?.completeHomework?.(hw.id); open(hw.id); });
       root.querySelector("#submit")?.addEventListener("click", (e) => ctx.busy(e.target, async () => {
         const integ = integrity(hw.process, text(), ctx.state.docs.find((d) => d.id === hw.docId)?.text ?? "");
-        try { await ctx.pages.school.submit(hw.assignmentId, { answer: text(), stats: { integrity: integ, process: { ...hw.process, pastes: hw.process.pastes.length }, checkpoints: Object.keys(hw.passed).length, stages: STAGES.length } }); } catch (er) { toast(er.message, 5000); return; }
+        try { await ctx.pages.school.submit(hw.assignmentId, { answer: text(), stats: { integrity: integ, process: { ...hw.process, pastes: hw.process.pastes.length }, checkpoints: Object.keys(hw.passed).length, stages: STAGES.length, viva: hw.viva?.result ? { ...hw.viva.result, typed: hw.viva.typed, by: hw.viva.by, questions: hw.viva.questions, answers: hw.viva.answers } : null } }); } catch (er) { toast(er.message, 5000); return; }
         hw.status = "done"; save(); ctx.confetti?.(); ctx.pages.plan?.completeHomework?.(hw.id); toast("Sent to your teacher ✓"); open(hw.id);
       }));
     },

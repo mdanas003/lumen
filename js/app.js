@@ -55,15 +55,18 @@ async function checkAI() {
     const r = await fetch("/api/ai", { cache: "no-store" });
     const j = r.ok ? await r.json() : { ai: false };
     state.ai = Boolean(j.ai);
-  } catch { state.ai = false; }
+    state.aiProviders = j.providers ?? [];
+  } catch { state.ai = false; state.aiProviders = []; }
   pill.classList.toggle("on", state.ai);
   pill.classList.toggle("off", !state.ai);
   $("#aiLabel").textContent = state.ai ? "AI on" : "Offline mode";
   pill.title = state.ai
-    ? "Claude AI is connected: rewriting, translation, photo reading and smarter flashcards."
+    ? `AI is on (${state.aiProviders.join(", ") || "AI"}): rewriting, translation, smarter flashcards, checkpoint feedback and talk-it-through questions.`
     : "Works without AI: every tool uses Lumen's built-in offline version. Add an API key on the server to switch AI on.";
-  $("#photoHint").textContent = state.ai ? "Worksheet or book page" : "Needs AI (offline: paste text)";
-  $("#photoSource").classList.toggle("disabled", !state.ai);
+  const photo = state.ai && state.aiProviders.some((p) => /Claude|Gemini|Mock/.test(p));
+  state.aiPhoto = photo;
+  $("#photoHint").textContent = photo ? "Worksheet or book page" : state.ai ? "Needs Claude or Gemini on the server" : "Needs AI (offline: paste text)";
+  $("#photoSource").classList.toggle("disabled", !photo);
 }
 
 async function ai(task, payload) {
@@ -753,11 +756,11 @@ async function compressImage(file) {
 }
 
 $("#photoInput").addEventListener("click", (e) => {
-  if (!state.ai) {
+  if (!state.aiPhoto) {
     e.preventDefault();
     const note = $("#addNote");
     note.className = "note warn";
-    note.textContent = "Reading photos needs AI, which is off on this server. You can paste the text instead.";
+    note.textContent = "Reading photos needs Claude or Gemini on the server. You can paste the text instead.";
   }
 });
 $("#photoInput").addEventListener("change", async (e) => {

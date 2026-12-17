@@ -32,6 +32,7 @@ About 1 in 5 students has a reading difficulty such as dyslexia, ADHD or low vis
 |---|---|---|
 | 🔭 | **Learn any topic, free** | Search anything: Lumen finds an easy article (Simple English Wikipedia first, no key, no cost) and runs a **learning journey**: what do you already know → read part by part with a checkpoint after each → explain it back in your own words → recap and flashcards. |
 | ✍️ | **Homework coach** | Paste the homework question. Lumen decodes it ("Evaluate" = weigh both sides and judge), suggests a shape and length, then walks the student through **five stages (understand → ideas → plan → write → review)**, each ending with a checkpoint about that stage. At each writing checkpoint the draft is hidden and the student explains it from memory. Dictation, read-back, and free spelling and grammar checks. **It never writes the answer.** |
+| 🎙️ | **Talk it through** | After writing, the student answers 2 spoken questions about **their own answer**, and the teacher sees how well they explained it. You can paste an essay, but it's hard to defend one you didn't write. |
 | 🧾 | **Writing record** | Typed vs pasted, time spent, text copied from the source, checkpoints passed. Shown to the student and sent to the teacher with the answer. Teachers can turn pasting off. |
 | 🗓️ | **Homework planner** | Add homework or a test with a due date: Lumen splits it into small daily steps, with catch-up for missed days and a focus button on every step. |
 | 💡 | **Tutor: every AI in one chat** | Claude, ChatGPT, Gemini, Llama, Mistral, DeepSeek, OpenRouter and on-device AI behind one chat, tried in priority order with automatic fallback when one hits a limit. Prompts are tuned for each model family. Or open a tuned prompt in your own Claude, ChatGPT or Gemini subscription. Free Wikipedia answers when no AI is connected. See [docs/AI-PROVIDERS.md](docs/AI-PROVIDERS.md). |
@@ -69,6 +70,12 @@ npm run dev        # http://localhost:5173 (offline mode)
 npm test
 ```
 To switch AI on, set `ANTHROPIC_API_KEY` before starting (locally, or in Vercel's environment variables), then deploy with `vercel`.
+
+## Turning AI on (free)
+Set any of these on Vercel (`vercel env add NAME production`), then redeploy. The server tries them in this order:
+- `ANTHROPIC_API_KEY`: Claude (best quality, paid)
+- `GROQ_API_KEY`: Llama on Groq (free tier, recommended for zero cost)
+- `GEMINI_API_KEY`: Gemini (free tier)
 
 ## Focus Shield extension
 The source is in `extension/` and a zip is published at `/downloads/lumen-focus-shield.zip`, with install steps at `/shield.html`. It's a Manifest V3 extension using `declarativeNetRequest`. It only accepts commands from Lumen's own pages, and its rules switch off by themselves when the session ends.

@@ -150,7 +150,7 @@ export function initSchool(ctx) {
           ${a.question ? `<p class="muted">Question: ${esc(a.question)}</p>` : ""}${a.reading_title ? `<p class="muted">Reading: ${esc(a.reading_title)} (${a.card_count} cards)</p>` : ""}
           <table class="subs"><thead><tr><th>Student</th><th>Status</th><th>Work record</th><th></th></tr></thead><tbody>${v.students.map((s) => {
             const sub = subs.find((x) => x.student_id === s.id); const stt = sub?.stats ?? {}; const ig = stt.integrity;
-            const rec = ig ? `<span class="integ ${ig.level}">${ig.level === "ok" ? "Own work ✓" : ig.level === "check" ? "Check" : "Mostly pasted"}</span> ${ig.words} words · ${ig.minutes} min · ${stt.checkpoints ?? 0} checkpoints${ig.notes?.length ? `<br><small>${esc(ig.notes.join("; "))}</small>` : ""}`
+            const rec = ig ? `<span class="integ ${ig.level}">${ig.level === "ok" ? "Own work ✓" : ig.level === "check" ? "Check" : "Mostly pasted"}</span> ${ig.words} words · ${ig.minutes} min · ${stt.checkpoints ?? 0} checkpoints${stt.viva ? `<br>🎙️ Talked it through: <b>${esc({ strong: "explained well", some: "partly", unclear: "couldn't explain" }[stt.viva.level] ?? "")}</b>${stt.viva.typed ? " (typed)" : ""}<br><small>${esc(stt.viva.summary ?? "")}</small>` : ""}${ig.notes?.length ? `<br><small>${esc(ig.notes.join("; "))}</small>` : ""}`
               : stt.mastery != null ? `${stt.mastery}% cards learned${stt.wcpm ? ` · reads ${stt.wcpm} wpm, ${stt.accuracy}% accurate` : ""}` : "";
             return `<tr><td>${esc(s.name)}</td><td><span class="status ${sub?.status ?? "todo"}">${sub?.status === "done" ? "Done" : sub?.status === "started" ? "Started" : "Not started"}</span></td><td>${rec}</td>
               <td>${sub ? `<button class="btn small" data-sub="${sub.id}">${sub.answer ? "Read answer" : "Feedback"}</button>` : ""}</td></tr>`;
@@ -182,6 +182,7 @@ export function initSchool(ctx) {
       const s = v.students.find((x) => x.id === sub.student_id);
       ctx.openStudy(`${s?.name ?? "Student"}'s work`);
       ctx.stage().innerHTML = `<div class="wiz">${sub.answer ? `<div class="final">${sub.answer.split(/\n\s*\n/).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : `<p class="muted">No written answer for this one.</p>`}
+        ${sub.stats?.viva?.questions ? `<h4>Talk it through</h4>${sub.stats.viva.questions.map((q, k) => `<p><b>${esc(q)}</b><br>${esc(sub.stats.viva.answers?.[k] ?? "")}</p>`).join("")}` : ""}
         <label>Feedback for ${esc(s?.name ?? "the student")}<textarea id="fbText" rows="3">${esc(sub.feedback ?? "")}</textarea></label>
         <div class="modal-actions"><button class="btn" id="fbHear">🔊 Read aloud</button><button class="btn primary" id="fbSave">Send feedback</button></div></div>`;
       ctx.stage().querySelector("#fbHear").addEventListener("click", () => ctx.speaker.say(sub.answer ?? ""));

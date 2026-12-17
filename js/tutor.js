@@ -13,8 +13,8 @@ export const PROVIDERS = [
   { id: "mistral", name: "Mistral", by: "Mistral AI", kind: "openai", base: "https://api.mistral.ai/v1", model: "mistral-small-latest", family: "open", keyUrl: "https://console.mistral.ai/api-keys", free: true, prefer: [/latest/] },
   { id: "deepseek", name: "DeepSeek", by: "DeepSeek", kind: "openai", base: "https://api.deepseek.com/v1", model: "deepseek-chat", family: "open", keyUrl: "https://platform.deepseek.com/api_keys" },
   { id: "openrouter", name: "OpenRouter", by: "many free models", kind: "openai", base: "https://openrouter.ai/api/v1", model: "openrouter/free", family: "open", keyUrl: "https://openrouter.ai/keys", free: true },
+  { id: "lumen", name: "Lumen's AI", by: "free, built in (when the server has a key)", kind: "lumen", family: "open", noKey: true, free: true },
   { id: "device", name: "On-device AI", by: "Chrome, runs on your computer", kind: "device", family: "small", noKey: true, free: true },
-  { id: "lumen", name: "Lumen's AI", by: "if your school's server has a key", kind: "lumen", family: "claude", noKey: true },
 ];
 
 export const CHATBOTS = [
@@ -117,7 +117,8 @@ async function callProvider(p, cfg, system, messages) {
   if (p.kind === "lumen") {
     const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: "tutor", system, messages }), signal: AbortSignal.timeout(60000) }).catch(() => null);
     if (!r || !r.ok) throw new LimitError(r?.status === 429 ? "usage limit reached" : "not set up");
-    return (await r.json()).answer;
+    const j = await r.json();
+    return j.by ? `${j.answer}\n\n(${j.by})` : j.answer;
   }
   throw new LimitError("unknown");
 }
