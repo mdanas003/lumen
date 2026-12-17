@@ -2,6 +2,7 @@
 // marking words read, flagging skipped ones, and reporting words-correct-per-minute and accuracy.
 import { norm, align, report } from "./align.js";
 import * as progress from "./progress.js";
+import { speechErrorMessage } from "./learn.js";
 
 const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 
@@ -30,10 +31,7 @@ export function initReadAlong(ctx) {
     rec.onresult = (e) => onResult(e);
     rec.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return;
-      const msg = e.error === "not-allowed" || e.error === "service-not-allowed"
-        ? "Lumen needs your microphone to listen. Allow it in the address bar, then try again."
-        : e.error === "network" ? "Read-along needs an internet connection for speech recognition." : `Speech recognition stopped (${e.error}).`;
-      toast(msg, 6000);
+      toast(speechErrorMessage(e.error), 8000);
       finish(false);
     };
     rec.onend = () => {

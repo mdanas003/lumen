@@ -232,6 +232,17 @@ export function initLearn(ctx) {
 }
 
 // Dictation into a textarea with the free browser speech recognizer.
+// Plain-language reasons speech recognition failed. "network" also means the browser has no access to
+// Google's speech service (Chromium, Brave, Opera and app browsers), not only that the device is offline.
+export function speechErrorMessage(code) {
+  if (code === "no-speech" || code === "aborted") return "";
+  if (code === "not-allowed" || code === "service-not-allowed") return "Lumen needs your microphone. Allow it in the address bar, then try again.";
+  if (code === "network") return navigator.onLine
+    ? "This browser can't use speech recognition. Open Lumen in Google Chrome or Microsoft Edge (and turn off any VPN), then try again."
+    : "Speech recognition needs an internet connection. Connect, then try again.";
+  return `Speech recognition stopped (${code}).`;
+}
+
 export function dictate(btn, ta) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { btn.hidden = true; return; }
@@ -248,7 +259,14 @@ export function dictate(btn, ta) {
       ta.dispatchEvent(new CustomEvent("input", { detail: { dictated: true } }));
     };
     rec.onend = () => { rec = null; btn.textContent = "🎙️ Say it"; btn.classList.remove("on"); };
-    rec.onerror = () => rec?.stop();
+    rec.onerror = (e) => {
+      const msg = speechErrorMessage(e.error);
+      if (msg) {
+        const t = document.querySelector("#toast");
+        if (t) { t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 8000); }
+      }
+      rec?.stop();
+    };
     rec.start();
     btn.textContent = "⏹ Stop"; btn.classList.add("on");
   });
