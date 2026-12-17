@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen: read, hear and remember anything</title>
+  <meta name="description" content="Lumen turns any reading into something every student can read, hear and remember: dyslexia-friendly reader, read-aloud with highlighting, AI simplifying, flashcards and quizzes.">
+  <meta name="theme-color" content="#f6efe3">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/index.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="light">
+  <a class="skip" href="#reader">Skip to the reading</a>
+
+  <header class="topbar">
+    <button class="icon-btn only-mobile" id="libToggle" aria-label="Open library" aria-controls="library" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="#" aria-label="Lumen home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M16 7a6 6 0 0 0-3.5 10.9V21h7v-3.1A6 6 0 0 0 16 7Z" fill="#fff"/><rect x="12.5" y="22.5" width="7" height="2.4" rx="1.2" fill="#fff"/></svg>
+      <span>Lumen</span>
+    </a>
+    <div class="ai-pill" id="aiPill" role="status" title="">
+      <span class="dot"></span><span id="aiLabel">Checking AI...</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="focus" id="focus">
+      <button class="focus-btn" id="focusBtn" aria-label="Start a 25 minute focus session">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span id="focusTime">Focus 25:00</span>
+      </button>
+    </div>
+    <button class="icon-btn" id="comfortToggle" aria-label="Reading comfort settings" aria-controls="comfort" aria-expanded="false" title="Reading comfort (Alt+C)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span class="btn-label">Comfort</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <!-- Library -->
+    <aside class="library" id="library" aria-label="Library">
+      <div class="lib-head">
+        <h2>Your library</h2>
+        <button class="btn primary small" id="newDocBtn" aria-label="Add a reading">+ Add</button>
+      </div>
+      <ul class="doc-list" id="docList"></ul>
+      <p class="lib-note">Everything stays on this device. No account needed.</p>
+    </aside>
+
+    <!-- Reader -->
+    <main class="main" id="main">
+      <section class="welcome" id="welcome" hidden>
+        <h1>Any reading, made for <em>you</em>.</h1>
+        <p class="lead">Paste your homework, open a PDF or snap a photo of a worksheet. Lumen reads it aloud, makes it easier on your eyes, explains it at your level and turns it into flashcards.</p>
+        <div class="welcome-actions">
+          <button class="btn primary" data-open-add>Add your first reading</button>
+          <button class="btn" data-sample="sample-photosynthesis">Try a sample lesson</button>
+        </div>
+        <ul class="feature-grid">
+          <li><b>Read your way</b><span>Dyslexia-friendly fonts, spacing, colour overlays and a reading ruler.</span></li>
+          <li><b>Hear it</b><span>Read-aloud that highlights each word. Click any word to start there.</span></li>
+          <li><b>Make it simpler</b><span>Rewrite at age 8, 12 or 16, translate it, pull out key points.</span></li>
+          <li><b>Remember it</b><span>Flashcards with spaced repetition and a quick quiz.</span></li>
+        </ul>
+      </section>
+
+      <article class="doc" id="doc" hidden>
+        <div class="doc-head">
+          <div>
+            <p class="eyebrow" id="docSubject"></p>
+            <h1 id="docTitle" class="doc-title"></h1>
+            <p class="meta" id="docMeta"></p>
+          </div>
+          <div class="view-switch" role="tablist" aria-label="Which version to read">
+            <button role="tab" aria-selected="true" data-view="original">Original</button>
+            <button role="tab" aria-selected="false" data-view="adapted" id="adaptedTab" disabled>Simplified</button>
+          </div>
+        </div>
+
+        <div class="player" id="player" role="toolbar" aria-label="Read aloud">
+          <button class="play" id="playBtn" aria-label="Read aloud (Space)" title="Read aloud (Space)">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <button class="icon-btn" id="stopBtn" aria-label="Stop reading"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+          <label class="rate">Speed <input type="range" id="rate" min="0.5" max="1.6" step="0.1" value="0.9" aria-label="Reading speed"><output id="rateOut">0.9x</output></label>
+          <select id="voice" aria-label="Voice"></select>
+          <span class="hint">Click a word to start there · double-click for meaning</span>
+        </div>
+
+        <div class="reader" id="reader" tabindex="0" aria-live="off"></div>
+        <aside class="keypoints" id="keyPoints" hidden>
+          <h3>Key points</h3>
+          <ul></ul>
+        </aside>
+      </article>
+    </main>
+
+    <!-- Tools -->
+    <aside class="tools" id="tools" aria-label="Study tools">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="adapt">Simplify</button>
+        <button role="tab" aria-selected="false" data-tab="study">Study</button>
+        <button role="tab" aria-selected="false" data-tab="ask">Ask</button>
+      </div>
+
+      <section class="panel" data-panel="adapt">
+        <h3>Make it easier</h3>
+        <p class="muted">Rewrite the reading for a level that suits you.</p>
+        <div class="levels" role="radiogroup" aria-label="Reading level">
+          <label><input type="radio" name="level" value="age8"><span>Age 8</span></label>
+          <label><input type="radio" name="level" value="age12" checked><span>Age 12</span></label>
+          <label><input type="radio" name="level" value="age16"><span>Age 16</span></label>
+          <label><input type="radio" name="level" value="expert"><span>Expert</span></label>
+        </div>
+        <label class="field">Language
+          <select id="language">
+            <option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Hindi</option><option>Urdu</option><option>Bengali</option><option>Portuguese</option><option>Mandarin Chinese</option><option>Swahili</option><option>Tagalog</option><option>Ukrainian</option>
+          </select>
+        </label>
+        <button class="btn primary wide" id="simplifyBtn">Simplify this reading</button>
+        <p class="note" id="simplifyNote"></p>
+      </section>
+
+      <section class="panel" data-panel="study" hidden>
+        <h3>Remember it</h3>
+        <div class="mastery">
+          <div class="ring" id="masteryRing" style="--p:0"><span id="masteryPct">0%</span></div>
+          <div><b id="deckCount">No cards yet</b><p class="muted" id="dueCount">Make cards from this reading.</p></div>
+        </div>
+        <button class="btn primary wide" id="cardsBtn">Make flashcards</button>
+        <div class="study-actions">
+          <button class="btn" id="reviewBtn" disabled>Review cards</button>
+          <button class="btn" id="quizBtn" disabled>Take a quiz</button>
+        </div>
+        <p class="note" id="cardsNote"></p>
+      </section>
+
+      <section class="panel" data-panel="ask" hidden>
+        <h3>Ask about it</h3>
+        <p class="muted">Select some text in the reading, then ask a question about it.</p>
+        <blockquote class="selection" id="selectionQuote">Nothing selected yet. The whole reading will be used.</blockquote>
+        <label class="field">Your question
+          <textarea id="question" rows="3" placeholder="Can you explain this more simply?"></textarea>
+        </label>
+        <button class="btn primary wide" id="askBtn">Ask Lumen</button>
+        <div class="answer" id="answer" hidden></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Comfort settings drawer -->
+  <aside class="drawer" id="comfort" aria-label="Reading comfort settings" hidden>
+    <div class="drawer-head">
+      <h2>Reading comfort</h2>
+      <button class="icon-btn" data-close="comfort" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="presets" role="group" aria-label="Quick presets">
+      <button class="chip" data-preset="default">Default</button>
+      <button class="chip" data-preset="dyslexia">Dyslexia</button>
+      <button class="chip" data-preset="lowvision">Low vision</button>
+      <button class="chip" data-preset="focus">ADHD focus</button>
+    </div>
+    <label class="field">Font
+      <select id="font">
+        <option value="lexend">Lexend (easy reading)</option>
+        <option value="atkinson">Atkinson Hyperlegible</option>
+        <option value="dyslexic">OpenDyslexic</option>
+        <option value="serif">Classic serif</option>
+      </select>
+    </label>
+    <label class="slider">Text size <input type="range" id="size" min="16" max="34" step="1" value="20"><output></output></label>
+    <label class="slider">Line spacing <input type="range" id="lineHeight" min="1.4" max="2.6" step="0.1" value="1.8"><output></output></label>
+    <label class="slider">Letter spacing <input type="range" id="letter" min="0" max="0.15" step="0.01" value="0"><output></output></label>
+    <label class="slider">Word spacing <input type="range" id="wordSp" min="0" max="0.6" step="0.05" value="0.05"><output></output></label>
+    <label class="slider">Line width <input type="range" id="measure" min="40" max="90" step="5" value="66"><output></output></label>
+    <fieldset class="themes">
+      <legend>Page colour</legend>
+      <label><input type="radio" name="theme" value="light" checked><span class="sw sw-light"></span>Light</label>
+      <label><input type="radio" name="theme" value="cream"><span class="sw sw-cream"></span>Cream</label>
+      <label><input type="radio" name="theme" value="dark"><span class="sw sw-dark"></span>Dark</label>
+      <label><input type="radio" name="theme" value="contrast"><span class="sw sw-contrast"></span>High contrast</label>
+    </fieldset>
+    <fieldset class="themes">
+      <legend>Colour overlay</legend>
+      <label><input type="radio" name="overlay" value="none" checked><span class="sw sw-none"></span>None</label>
+      <label><input type="radio" name="overlay" value="yellow"><span class="sw" style="background:#fff3a8"></span>Yellow</label>
+      <label><input type="radio" name="overlay" value="blue"><span class="sw" style="background:#cfe6ff"></span>Blue</label>
+      <label><input type="radio" name="overlay" value="rose"><span class="sw" style="background:#ffd6dc"></span>Rose</label>
+      <label><input type="radio" name="overlay" value="green"><span class="sw" style="background:#d4f5d0"></span>Green</label>
+    </fieldset>
+    <label class="toggle"><input type="checkbox" id="ruler"><span></span>Reading ruler <small>(move the mouse or use ↑ ↓)</small></label>
+    <label class="toggle"><input type="checkbox" id="bionic"><span></span>Bold word starts <small>(guides the eye)</small></label>
+    <label class="toggle"><input type="checkbox" id="syll"><span></span>Show syllables on long words</label>
+    <label class="toggle"><input type="checkbox" id="followRead" checked><span></span>Scroll along while reading aloud</label>
+  </aside>
+
+  <!-- Add reading dialog -->
+  <dialog class="modal" id="addDialog" aria-labelledby="addTitle">
+    <form method="dialog" class="modal-body" id="addForm">
+      <div class="drawer-head">
+        <h2 id="addTitle">Add a reading</h2>
+        <button class="icon-btn" value="cancel" formnovalidate aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="add-sources">
+        <label class="source">
+          <input type="file" id="fileInput" accept=".txt,.md,.pdf,text/plain,application/pdf" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          <b>Open a file</b><span>PDF, TXT or MD</span>
+        </label>
+        <label class="source" id="photoSource">
+          <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <b>Snap a photo</b><span id="photoHint">Worksheet or book page</span>
+        </label>
+        <div class="source samples">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>
+          <b>Sample lessons</b>
+          <span class="sample-links" id="sampleLinks"></span>
+        </div>
+      </div>
+      <label class="field">Title
+        <input id="addTitleInput" placeholder="e.g. Chapter 4: Cells" maxlength="120">
+      </label>
+      <label class="field">Text
+        <textarea id="addText" rows="9" placeholder="Paste your reading here..."></textarea>
+      </label>
+      <p class="note" id="addNote"></p>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="addSave" value="save">Add to library</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Study dialog (flashcards + quiz) -->
+  <dialog class="modal study" id="studyDialog" aria-labelledby="studyTitle">
+    <div class="modal-body">
+      <div class="drawer-head">
+        <h2 id="studyTitle">Flashcards</h2>
+        <span class="progress" id="studyProgress"></span>
+        <button class="icon-btn" id="studyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="studyStage"></div>
+    </div>
+  </dialog>
+
+  <!-- Word popover -->
+  <div class="popover" id="wordPop" role="dialog" aria-live="polite" hidden></div>
+
+  <div class="ruler-mask top" id="rulerTop" hidden></div>
+  <div class="ruler-mask bottom" id="rulerBottom" hidden></div>
+  <div class="overlay-tint" id="tint" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
