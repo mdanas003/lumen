@@ -26,7 +26,7 @@ About one in five students has a reading difficulty such as dyslexia, ADHD or lo
 
 **Learn anything, for free.** Type any topic: Lumen finds an easy article (Simple English Wikipedia, no account, no cost) and runs a **learning journey**: what do you already know → read it part by part, with a checkpoint after each → explain it back in your own words → recap and flashcards.
 
-**Do your homework yourself, with a coach.** Paste a homework question. Lumen decodes it ("Evaluate" means weigh both sides and decide), suggests a shape and length, then takes the student through **five stages: understand, ideas, plan, write, review**. Each stage ends with a checkpoint about that stage, and while writing, the draft is hidden at each checkpoint so the student explains it from memory. It never writes the answer. A **writing record** (typed vs pasted, time spent, text copied from the source, checkpoints passed) goes to the teacher with the work, and teachers can turn pasting off. The **planner** splits homework and tests into small daily steps.
+**Do your homework yourself, with a coach.** Paste a homework question. Lumen decodes it ("Evaluate" means weigh both sides and decide), suggests a shape and length, then takes the student through **five stages: understand, ideas, plan, write, review**. Each stage ends with a checkpoint about that stage, and while writing, the draft is hidden at each checkpoint so the student explains it from memory. It never writes the answer. Before handing in, the student **talks it through**: Lumen asks two spoken questions about their own answer and they reply out loud, because you can paste an essay but you can't defend one you didn't write. With AI on, checkpoints are judged for understanding, not just word matches. A **writing record** (typed vs pasted, time spent, text copied from the source, checkpoints passed) goes to the teacher with the work, and teachers can turn pasting off. The **planner** splits homework and tests into small daily steps.
 
 **A tutor that uses every AI.** One chat screen for Claude, ChatGPT, Gemini, Llama, Mistral, DeepSeek and on-device AI, tried in priority order and falling back automatically when one hits its limit, with prompts tuned for each model family. It teaches step by step and gives hints, not homework answers. Students can also open a tuned prompt in their own Claude, ChatGPT or Gemini subscription. With no AI at all, it answers from Wikipedia, so it costs us nothing.
 
@@ -47,7 +47,7 @@ Everything except the AI rewriting works **offline, with no account**, so Lumen 
 - **Read aloud:** Web Speech synthesis, one paragraph at a time, matching word-boundary events to on-screen words, with a timing fallback for voices that don't send them.
 - **Focus Shield:** a Manifest V3 extension using `declarativeNetRequest` redirect rules that switch on for exactly the session length (with `chrome.alarms` to end them). It only accepts commands from Lumen's own pages, through a content-script bridge, and handles messages one at a time so a start and a stop can never interleave. We tested it end to end in a headless browser: blocked during focus, study tools allowed, strict mode, and unblocked afterwards.
 - **Share links:** the reading and its cards are compressed with the browser's `CompressionStream` (deflate) into the URL fragment, which never reaches a server. A full lesson with 8 flashcards fits in about 1,300 characters.
-- **AI:** one serverless function calling Claude (Anthropic) for rewriting, translation, definitions in context, flashcards with believable wrong answers, explanations and photo transcription. It has size limits, a rate limit, and a prompt that treats the reading as data rather than instructions.
+- **AI:** one serverless function with a provider chain: Claude (Anthropic) first, then Groq's free Llama tier, then Gemini, falling back automatically on limits or outages. It handles rewriting, translation, definitions in context, flashcards with believable wrong answers, explanations, photo transcription, the spoken talk-it-through questions and their assessment, and judging checkpoint answers. It has size limits, a rate limit, and prompts that treat the reading and the student's answer as data rather than instructions. Every AI feature has an offline fallback.
 - **Offline engine:** plain-word swaps, splitting long sentences at natural joins, extractive key points, definition and fill-in-the-gap flashcards, Flesch-Kincaid grade level, and Leitner spaced repetition, all in pure JavaScript with tests.
 
 ## Challenges we ran into
@@ -75,13 +75,14 @@ javascript, html5, css3, postgresql, neon, wikipedia-api, openai-api, gemini-api
 ---
 
 ## Demo video script (about 3 minutes)
-Record in Chrome with sound and the microphone on, and Focus Shield installed.
+Record in Chrome with sound and the microphone on, and Focus Shield installed. The slides are in the pitch deck (one per segment) if you want a title card between parts.
 
-1. **0:00 Hook (15 s).** "One in five students struggles to read their homework, and then tries to study next to YouTube. Meet Lumen."
-2. **0:15 Find my reading style (25 s).** Welcome page, then "Find my reading style". Pick fonts and spacing quickly, then show the summary and "Use my style". The reader changes.
-3. **0:40 Read aloud and simplify (30 s).** Press Space: words light up. Simplify to Age 12 and show the key points. Double-click "chlorophyll" for its meaning.
-4. **1:10 Read-along coach (40 s).** Press Read along and read two sentences aloud, deliberately skipping a few words. Green words follow you, and skipped words are underlined. Stop: show words per minute, accuracy, words to practise, then "Add these words to my flashcards".
-4b. **Homework coach (40 s).** As a student in a class, open the teacher's homework. Show the question decoder and a checkpoint, a part being written, the draft hiding for the from-memory check, and the writing record. Then the teacher view with the record.
-5. **1:50 Focus (40 s).** Click Focus and choose "Stressed": a 15-minute session and breathing (show 5 seconds). Start. Open YouTube to show the calm block page with the timer. Open Khan Academy: it works. Show the extension popup's 15-second pause.
-6. **2:30 Share and progress (20 s).** Share the reading with a teacher link and open it in a new window. Then Progress: streak, focus chart, fluency line, moods.
-7. **2:50 Close (10 s).** "Lumen: read it your way, practise out loud, and stay focused. Free, private, and made for every student."
+1. **0:00 Hook (15 s).** "One in five students struggles to read their homework, studies next to TikTok, and can now paste any answer from AI. Meet Lumen."
+2. **0:15 Find my reading style (20 s).** Welcome page, then "Find my reading style". Pick fonts and spacing quickly, then "Use my style". The reader changes.
+3. **0:35 Read aloud and read-along (30 s).** Press Space: words light up. Then Read along: read two sentences aloud, skipping a word. Stop: words per minute and words to practise.
+4. **1:05 Learn a topic (20 s).** Learn a topic → "photosynthesis". Show a part with its checkpoint, then the explain-it-back step.
+5. **1:25 Homework coach (45 s).** In the Class tab as a student, start the teacher's homework. Show the question decoder and the stage 1 checkpoint, a part being written, the draft hiding for the from-memory check. Then **Talk it through**: Lumen asks a spoken question about your own answer, reply out loud, show the result. Hand it in.
+6. **2:10 Teacher view (15 s).** Switch to the teacher: the submission shows the writing record (typed vs pasted, checkpoints) and how well the student explained it.
+7. **2:25 Focus (20 s).** Focus → "Stressed": a shorter session and breathing. Start, open YouTube: the calm block page. Open Khan Academy: it works.
+8. **2:45 Free by design (10 s).** Show the AI pill and the Tutor: "Claude first, then free models, then Wikipedia. It works with no AI at all and costs nothing to run."
+9. **2:55 Close (5 s).** "Lumen: read it your way, learn it yourself. Free, private, and made for every student."
