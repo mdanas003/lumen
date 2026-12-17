@@ -1,5 +1,7 @@
 // Lumen Class: teacher and student screens. Talks to /api/school.
 import { newCard, mastery } from "./srs.js";
+import { SAMPLES } from "./samples.js";
+import { makeCards } from "./offline.js";
 
 const KEY = "lumen.school";
 const load = () => { try { return { teacher: [], student: [], ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { teacher: [], student: [] }; } };
@@ -219,6 +221,59 @@ export function initSchool(ctx) {
   // Join links: /#join=CODE opens the Class page with the code filled in.
   const m = location.hash.match(/^#join=([A-Za-z0-9]{4,10})$/);
   if (m) { sessionStorage.setItem("lumen.join", m[1].toUpperCase()); history.replaceState(null, "", location.pathname); role = "student"; setTimeout(() => ctx.showPage("school"), 0); }
+
+  // Demo links: /#demo sets up a sample class on this device (teacher + you as a student + three sample classmates),
+  // so a demo or a judge can see the whole school flow in one click.
+  const demoFromHash = () => {
+    if (location.hash !== "#demo") return;
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => setupDemo().catch(err), 0);
+  };
+  demoFromHash();
+  addEventListener("hashchange", demoFromHash);
+
+  async function setupDemo() {
+    if (!confirm("Set up a sample class on this device? It adds a demo class with you as a student and three sample classmates.")) return;
+    toast("Setting up the demo class...", 8000);
+    st = load();
+    st.teacher = st.teacher.filter((t) => !t.demo);
+    st.student = st.student.filter((s) => !s.demo);
+    const c = await api("create_class", { name: "Year 8 Science", school: "Lumen Demo School", teacher: "Ms Rao" });
+    const reading = SAMPLES[0];
+    const due = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+    await api("assign", { code: c.code, key: c.key, kind: "homework", title: "How do plants make food?",
+      question: "Explain how a plant makes its own food, and why it needs light. (6 marks)",
+      instructions: "Use the reading for evidence, and write it in your own words.", due, noPaste: true,
+      readingTitle: reading.title, readingText: reading.text, cards: makeCards(reading.text, 6).map((x) => ({ q: x.q, a: x.a, wrong: x.wrong })) });
+    await api("assign", { code: c.code, key: c.key, kind: "classwork", title: "Read: photosynthesis",
+      instructions: "Read it aloud with Read along, then practise the flashcards.", readingTitle: reading.title, readingText: reading.text,
+      cards: makeCards(reading.text, 6).map((x) => ({ q: x.q, a: x.a, wrong: x.wrong })) });
+    const v = await api("teacher_view", { code: c.code, key: c.key });
+    const hw = v.assignments.find((a) => a.question);
+    const cw = v.assignments.find((a) => !a.question);
+    const classmates = [
+      { name: "Asha", hw: { status: "done", stats: { checkpoints: 7, integrity: { level: "ok", words: 182, minutes: 24, notes: [] }, viva: { level: "strong", summary: "Explained clearly how light powers the plant to turn carbon dioxide and water into glucose.", typed: false, questions: ["You wrote that chlorophyll absorbs light. What does the plant use that energy for?"], answers: ["It uses the energy to split water and then to turn carbon dioxide into sugar, glucose, in the Calvin cycle."] } },
+          answer: "A plant makes its own food by photosynthesis. In its leaves, chlorophyll absorbs light energy, mostly red and blue light.\n\nThe plant uses that energy to split water, which releases oxygen, and then to turn carbon dioxide from the air into glucose. That is why it needs light: without it there is no energy to make sugar." },
+        cw: { status: "done", stats: { cards: 6, mastery: 83, wcpm: 118, accuracy: 96 } } },
+      { name: "Ravi", hw: { status: "done", stats: { checkpoints: 2, integrity: { level: "flag", words: 241, minutes: 3, notes: ["64% of the text was pasted in", "written very fast (80 words a minute)"] }, viva: { level: "unclear", summary: "Couldn't say in his own words what the Calvin cycle does.", typed: false, questions: ["You mention the Calvin cycle. In your own words, what happens in it?"], answers: ["Um, it's the second stage, I'm not sure."] } },
+          answer: "Photosynthesis is the process by which green plants, algae and some bacteria convert light energy into chemical energy that is stored in glucose..." },
+        cw: { status: "done", stats: { cards: 6, mastery: 50, wcpm: 92, accuracy: 89 } } },
+      { name: "Mia", hw: { status: "started", stats: {} }, cw: null },
+    ];
+    for (const m of classmates) {
+      const j = await api("join", { code: c.code, name: m.name });
+      await api("submit", { token: j.token, assignmentId: hw.id, status: m.hw.status, answer: m.hw.answer ?? "", stats: m.hw.stats });
+      if (m.cw) await api("submit", { token: j.token, assignmentId: cw.id, status: m.cw.status, answer: "", stats: m.cw.stats });
+    }
+    const me = await api("join", { code: c.code, name: "Sam" });
+    st.teacher.push({ code: c.code, key: c.key, name: c.name, demo: true });
+    st.student.push({ token: me.token, className: c.name, code: c.code, demo: true });
+    save();
+    activeTeacher = st.teacher.length - 1;
+    role = "student";
+    ctx.showPage("school");
+    toast(`Demo class ready (code ${c.code}). You're "Sam" in Year 8 Science. Switch to "I'm a teacher" to see the class.`, 9000);
+  }
 
   return {
     onShow: draw,
