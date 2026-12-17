@@ -4,6 +4,7 @@ import { newCard, review, dueCards, mastery, shuffle } from "./srs.js";
 import { Speaker } from "./speech.js";
 import { syllabify } from "./syllables.js";
 import { initReadAlong } from "./readalong.js";
+import { initFocus } from "./focus.js";
 import * as progress from "./progress.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -770,71 +771,6 @@ $("#photoInput").addEventListener("change", async (e) => {
   }
 });
 
-/* ---------- Focus timer ---------- */
-const focus = { mode: "focus", left: 25 * 60, timer: null };
-function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
-function paintFocus() {
-  const btn = $("#focusBtn");
-  btn.classList.toggle("running", Boolean(focus.timer) && focus.mode === "focus");
-  btn.classList.toggle("break", focus.mode === "break");
-  $("#focusTime").textContent = `${focus.mode === "break" ? "Break" : "Focus"} ${fmt(focus.left)}`;
-  btn.setAttribute("aria-label", focus.timer ? `Pause timer, ${fmt(focus.left)} left` : `Start ${focus.mode} timer`);
-  document.title = focus.timer ? `${fmt(focus.left)} · Lumen` : "Lumen: read, hear and remember anything";
-}
-const BREAK_TIPS = [
-  "Stand up and stretch your arms above your head.",
-  "Look at something far away for 20 seconds to rest your eyes.",
-  "Have a glass of water.",
-  "Take 5 slow breaths: in for 4, out for 6.",
-  "Walk around the room once and roll your shoulders.",
-];
-function chime() {
-  try {
-    const ctx = new AudioContext();
-    [660, 880].forEach((f, k) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime + k * 0.25);
-      g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + k * 0.25 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + k * 0.25 + 0.6);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + k * 0.25);
-      o.stop(ctx.currentTime + k * 0.25 + 0.7);
-    });
-  } catch { /* sound is optional */ }
-}
-function tick() {
-  focus.left--;
-  if (focus.left <= 0) {
-    chime();
-    if (focus.mode === "focus") {
-      focus.mode = "break";
-      focus.left = 5 * 60;
-      const tip = BREAK_TIPS[Math.floor(Math.random() * BREAK_TIPS.length)];
-      speaker.stop();
-      toast(`Great focus! Time for a 5-minute break. ${tip}`, 9000);
-    } else {
-      focus.mode = "focus";
-      focus.left = 25 * 60;
-      clearInterval(focus.timer);
-      focus.timer = null;
-      toast("Break's over. Ready for another focus session when you are.", 6000);
-    }
-  }
-  paintFocus();
-}
-$("#focusBtn").addEventListener("click", () => {
-  if (focus.timer) { clearInterval(focus.timer); focus.timer = null; }
-  else { focus.timer = setInterval(tick, 1000); if (focus.mode === "focus" && focus.left === 25 * 60) toast("Focus on. Lumen will tell you when to take a break."); }
-  paintFocus();
-});
-$("#focusBtn").addEventListener("dblclick", () => {
-  clearInterval(focus.timer);
-  Object.assign(focus, { mode: "focus", left: 25 * 60, timer: null });
-  paintFocus();
-});
-
 /* ---------- Events ---------- */
 function bind() {
   $("#docList").addEventListener("click", (e) => {
@@ -963,6 +899,6 @@ render();
 fillVoices();
 speaker.onVoices(fillVoices);
 checkAI();
-paintFocus();
 const readAlong = initReadAlong(ctx);
+ctx.focus = initFocus(ctx);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

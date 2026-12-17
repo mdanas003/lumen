@@ -29,10 +29,14 @@
       <span class="dot"></span><span id="aiLabel">Checking AI...</span>
     </div>
     <div class="spacer"></div>
+    <button class="icon-btn" id="hubBtn" aria-label="Study Hub: your learning tools" title="Study Hub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span class="btn-label">Study Hub</span>
+    </button>
     <div class="focus" id="focus">
-      <button class="focus-btn" id="focusBtn" aria-label="Start a 25 minute focus session">
+      <button class="focus-btn" id="focusBtn" aria-label="Start a focus session">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-        <span id="focusTime">Focus 25:00</span>
+        <span id="focusTime">Focus</span>
       </button>
     </div>
     <button class="icon-btn" id="comfortToggle" aria-label="Reading comfort settings" aria-controls="comfort" aria-expanded="false" title="Reading comfort (Alt+C)">
@@ -252,6 +256,17 @@
         <button class="icon-btn" id="studyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="studyStage"></div>
+    </div>
+  </dialog>
+
+  <!-- Focus + Study Hub dialog -->
+  <dialog class="modal focus-dlg" id="focusDialog" aria-labelledby="focusTitle">
+    <div class="modal-body">
+      <div class="drawer-head">
+        <h2 id="focusTitle">Start a focus session</h2>
+        <button class="icon-btn" id="focusClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="focusBody"></div>
     </div>
   </dialog>
 
