@@ -29,6 +29,10 @@
       <span class="dot"></span><span id="aiLabel">Checking AI...</span>
     </div>
     <div class="spacer"></div>
+    <button class="icon-btn" id="progressBtn" aria-label="Your progress" title="Your progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span class="btn-label">Progress</span>
+    </button>
     <button class="icon-btn" id="hubBtn" aria-label="Study Hub: your learning tools" title="Study Hub">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       <span class="btn-label">Study Hub</span>
@@ -64,6 +68,7 @@
         <div class="welcome-actions">
           <button class="btn primary" data-open-add>Add your first reading</button>
           <button class="btn" data-sample="sample-photosynthesis">Try a sample lesson</button>
+          <button class="btn ghost" data-wizard>✨ Find my reading style (1 min)</button>
         </div>
         <ul class="feature-grid">
           <li><b>Read your way</b><span>Dyslexia-friendly fonts, spacing, colour overlays and a reading ruler.</span></li>
@@ -80,9 +85,14 @@
             <h1 id="docTitle" class="doc-title"></h1>
             <p class="meta" id="docMeta"></p>
           </div>
+          <div class="doc-actions">
+          <button class="btn small" id="shareBtn" title="Share this reading and its flashcards as a link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share
+          </button>
           <div class="view-switch" role="tablist" aria-label="Which version to read">
             <button role="tab" aria-selected="true" data-view="original">Original</button>
             <button role="tab" aria-selected="false" data-view="adapted" id="adaptedTab" disabled>Simplified</button>
+          </div>
           </div>
         </div>
 
@@ -169,6 +179,7 @@
       <h2>Reading comfort</h2>
       <button class="icon-btn" data-close="comfort" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
+    <button class="btn wide wiz-btn" data-wizard>✨ Find my reading style</button>
     <div class="presets" role="group" aria-label="Quick presets">
       <button class="chip" data-preset="default">Default</button>
       <button class="chip" data-preset="dyslexia">Dyslexia</button>

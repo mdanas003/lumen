@@ -5,6 +5,8 @@ import { Speaker } from "./speech.js";
 import { syllabify } from "./syllables.js";
 import { initReadAlong } from "./readalong.js";
 import { initFocus } from "./focus.js";
+import { initWizard } from "./wizard.js";
+import { initShare } from "./share.js";
 import * as progress from "./progress.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -228,6 +230,7 @@ function wordHTML(w) {
   if (comfort.syll && w.replace(/[^A-Za-z]/g, "").length >= 8) {
     return syllabify(w).map((p, k) => (k && !p.startsWith("-") ? '<span class="syl" aria-hidden="true">·</span>' : "") + esc(p)).join("");
   }
+  if (!comfort.bionic) return esc(w);
   const m = w.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’-]+)(.*)$/);
   if (!m) return esc(w);
   const n = m[2].length <= 3 ? 1 : Math.ceil(m[2].length * 0.45);
@@ -901,4 +904,6 @@ speaker.onVoices(fillVoices);
 checkAI();
 const readAlong = initReadAlong(ctx);
 ctx.focus = initFocus(ctx);
+ctx.wizard = initWizard(ctx);
+initShare(ctx);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
