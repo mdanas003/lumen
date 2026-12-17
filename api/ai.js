@@ -129,6 +129,20 @@ export default async function handler(req, res) {
       ]);
       return res.status(200).json(out);
     }
+    if (body.task === "tutor") {
+      // Multi-turn tutor chat. The client's tutor prompt is used as context under Lumen's own rules.
+      const messages = (Array.isArray(body.messages) ? body.messages : []).slice(-16)
+        .map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 6000) }))
+        .filter((m) => m.content);
+      if (!messages.length || messages.at(-1).role !== "user") return res.status(400).json({ error: "Send a message." });
+      const response = await getClient().beta.messages.create({
+        model: MODEL, max_tokens: 2000,
+        system: `You are Lumen Tutor, a tutor for students aged 13 to 22. Never write finished homework answers for students; teach with hints and questions. Plain text, no markdown headings.\n\n${String(body.system ?? "").slice(0, 16000)}`,
+        output_config: { effort: "low" }, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default", messages,
+      });
+      if (response.stop_reason === "refusal") return res.status(422).json({ error: "The AI declined this request." });
+      return res.status(200).json({ answer: response.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() });
+    }
     if (String(body.text ?? "").length > MAX_TEXT && body.task !== "define") {
       return res.status(413).json({ error: `That text is long. Lumen's AI reads up to ${MAX_TEXT.toLocaleString()} characters at a time: split it into parts.` });
     }

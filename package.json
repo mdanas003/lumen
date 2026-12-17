@@ -12,6 +12,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.22.0"
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@neondatabase/serverless": "^1.2.2"
   }
 }

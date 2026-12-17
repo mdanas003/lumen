@@ -7,6 +7,11 @@ import { initReadAlong } from "./readalong.js";
 import { initFocus } from "./focus.js";
 import { initWizard } from "./wizard.js";
 import { initShare } from "./share.js";
+import { initLearn } from "./learn.js";
+import { initWrite } from "./write.js";
+import { initPlanner } from "./planner.js";
+import { initTutor } from "./tutor.js";
+import { initSchool } from "./school.js";
 import * as progress from "./progress.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -889,6 +894,17 @@ const ctx = {
   setRate: (r) => { $("#rate").value = r; $("#rateOut").textContent = `${Number(r).toFixed(1)}x`; localStorage.setItem("lumen.rate", r); },
   render, openDoc, addDocRaw: (doc) => { state.docs.unshift(doc); openDoc(doc.id); },
   progress,
+  pages: {},
+  showPage(name) {
+    if (name !== "read") ctx.readAlong?.stop?.();
+    $$("#modes button").forEach((b) => (b.dataset.page === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+    document.querySelector(".layout").hidden = name !== "read";
+    $$(".page").forEach((p) => (p.hidden = p.id !== `page-${name}`));
+    document.body.dataset.page = name;
+    ctx.pages[name]?.onShow?.();
+    window.scrollTo(0, 0);
+  },
+  saveDocs: () => { store.save(); render(); },
 };
 export { ctx };
 
@@ -906,4 +922,11 @@ const readAlong = initReadAlong(ctx);
 ctx.focus = initFocus(ctx);
 ctx.wizard = initWizard(ctx);
 initShare(ctx);
+ctx.readAlong = readAlong;
+ctx.pages.learn = initLearn(ctx);
+ctx.pages.write = initWrite(ctx);
+ctx.pages.plan = initPlanner(ctx);
+ctx.pages.tutor = initTutor(ctx);
+ctx.pages.school = initSchool(ctx);
+$$("#modes button").forEach((b) => b.addEventListener("click", () => ctx.showPage(b.dataset.page)));
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

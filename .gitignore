@@ -5,3 +5,4 @@
 graphify-out/
 *.log
 .vercel
+.env*

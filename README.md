@@ -27,6 +27,16 @@ About 1 in 5 students has a reading difficulty such as dyslexia, ADHD or low vis
 | 💬 | **Ask** | Select a confusing sentence and ask about it. |
 | 🔗 | **Teacher share links** | Share a reading and its flashcards as one link. The content travels inside the link, so there's no server and no account. |
 
+### Learn and do homework yourself
+| | Feature | How |
+|---|---|---|
+| 🔭 | **Learn any topic, free** | Search anything: Lumen finds an easy article (Simple English Wikipedia first, no key, no cost) and runs a **learning journey**: what do you already know → read part by part with a checkpoint after each → explain it back in your own words → recap and flashcards. |
+| ✍️ | **Homework coach** | Paste the homework question. Lumen decodes it ("Evaluate" = weigh both sides and judge), suggests a shape and length, then walks the student through **five stages (understand → ideas → plan → write → review)**, each ending with a checkpoint about that stage. At each writing checkpoint the draft is hidden and the student explains it from memory. Dictation, read-back, and free spelling and grammar checks. **It never writes the answer.** |
+| 🧾 | **Writing record** | Typed vs pasted, time spent, text copied from the source, checkpoints passed. Shown to the student and sent to the teacher with the answer. Teachers can turn pasting off. |
+| 🗓️ | **Homework planner** | Add homework or a test with a due date: Lumen splits it into small daily steps, with catch-up for missed days and a focus button on every step. |
+| 💡 | **Tutor: every AI in one chat** | Claude, ChatGPT, Gemini, Llama, Mistral, DeepSeek, OpenRouter and on-device AI behind one chat, tried in priority order with automatic fallback when one hits a limit. Prompts are tuned for each model family. Or open a tuned prompt in your own Claude, ChatGPT or Gemini subscription. Free Wikipedia answers when no AI is connected. See [docs/AI-PROVIDERS.md](docs/AI-PROVIDERS.md). |
+| 🏫 | **Class (for schools)** | A teacher creates a class and shares a code. They set homework or classwork with a question, a reading and flashcards, and see each student's status, work record, reading fluency and answer, and send feedback. No emails or passwords; students give only a first name. |
+
 ### Stay focused and well
 | | Feature | How |
 |---|---|---|
@@ -47,6 +57,8 @@ AI makes Lumen smarter, but every feature also has an **offline version**: plain
 ## How it's built
 - **Front end:** plain HTML, CSS and JavaScript modules. Web Speech API for read-aloud, pdf.js for PDFs, localStorage for the library, and a service worker for offline use.
 - **AI:** one serverless function, `api/ai.js`, calling **Claude** (Anthropic) for rewriting, translation, definitions, flashcards, explanations and photo transcription. It has input-size limits, a per-IP rate limit, and a prompt that treats the reading as data rather than instructions.
+- **Class server:** `api/school.js` (Vercel function) with Neon Postgres. Teacher keys and student tokens are stored only as SHA-256 hashes.
+- **Homework engine:** `js/coach.js` (question decoder, checkpoints, copy and paste detection) and the planner scheduler, unit tested.
 - **Offline engine:** `js/offline.js`, `js/srs.js` and the read-along matcher `js/align.js` are pure functions with unit tests (`npm test`).
 - **Read-along:** the Web Speech recognition API plus a forgiving word aligner (fuzzy matching, skip detection, and re-syncing after long skips).
 

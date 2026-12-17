@@ -49,6 +49,15 @@
     </button>
   </header>
 
+  <nav class="modes" id="modes" aria-label="Sections">
+    <button data-page="read" aria-current="page"><span aria-hidden="true">📖</span>Read</button>
+    <button data-page="learn"><span aria-hidden="true">🔭</span>Learn a topic</button>
+    <button data-page="write"><span aria-hidden="true">✍️</span>Homework</button>
+    <button data-page="plan"><span aria-hidden="true">🗓️</span>Planner</button>
+    <button data-page="tutor"><span aria-hidden="true">💡</span>Tutor</button>
+    <button data-page="school"><span aria-hidden="true">🏫</span>Class</button>
+  </nav>
+
   <div class="layout">
     <!-- Library -->
     <aside class="library" id="library" aria-label="Library">
@@ -174,6 +183,12 @@
   </div>
 
   <!-- Comfort settings drawer -->
+  <section class="page" id="page-learn" hidden aria-label="Learn a topic"></section>
+  <section class="page" id="page-write" hidden aria-label="Homework coach"></section>
+  <section class="page" id="page-plan" hidden aria-label="Homework planner"></section>
+  <section class="page" id="page-tutor" hidden aria-label="AI tutor"></section>
+  <section class="page" id="page-school" hidden aria-label="Class"></section>
+
   <aside class="drawer" id="comfort" aria-label="Reading comfort settings" hidden>
     <div class="drawer-head">
       <h2>Reading comfort</h2>

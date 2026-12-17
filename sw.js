@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so Lumen opens with no connection.
-const CACHE = "lumen-v2";
-const SHELL = ["/", "/index.html", "/css/styles.css", "/js/app.js", "/js/offline.js", "/js/srs.js", "/js/samples.js", "/js/speech.js", "/js/syllables.js", "/js/align.js", "/js/progress.js", "/js/readalong.js", "/js/focus.js", "/js/wizard.js", "/js/share.js", "/shield.html", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "lumen-v3";
+const SHELL = ["/", "/index.html", "/css/styles.css", "/js/app.js", "/js/offline.js", "/js/srs.js", "/js/samples.js", "/js/speech.js", "/js/syllables.js", "/js/align.js", "/js/progress.js", "/js/readalong.js", "/js/focus.js", "/js/wizard.js", "/js/share.js", "/js/coach.js", "/js/learn.js", "/js/write.js", "/js/planner.js", "/js/tutor.js", "/js/school.js", "/shield.html", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

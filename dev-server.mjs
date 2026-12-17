@@ -5,6 +5,15 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import handler from "./api/ai.js";
+import { existsSync, readFileSync } from "node:fs";
+
+// Load .env.local (from `vercel env pull`) so /api/school can reach the database locally.
+const envFile = new URL("./.env.local", import.meta.url);
+if (existsSync(envFile)) for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
+  const m = line.match(/^([A-Z_][A-Z0-9_]*)="?(.*?)"?$/);
+  if (m && !(m[1] in process.env)) process.env[m[1]] = m[2];
+}
+const school = (await import("./api/school.js")).default;
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 5173;
@@ -22,6 +31,12 @@ function shim(res) {
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/api/school") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = raw; }
+    return school(req, shim(res));
+  }
   if (url.pathname === "/api/ai") {
     let raw = "";
     for await (const chunk of req) raw += chunk;
@@ -35,6 +50,7 @@ http.createServer(async (req, res) => {
     if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
     const data = await readFile(file);
     res.setHeader("Content-Type", types[path.extname(file)] ?? "application/octet-stream");
+    res.setHeader("Cache-Control", "no-cache");
     res.end(data);
   } catch {
     res.statusCode = 404;

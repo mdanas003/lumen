@@ -24,6 +24,14 @@ About one in five students has a reading difficulty such as dyslexia, ADHD or lo
 
 **Practise reading aloud with a coach.** Press **Read along** and read to Lumen. It listens and follows: words you read turn green, skipped words get underlined, and you get your **words per minute**, accuracy, a chart of your progress, and the exact words to practise (which become flashcards in one tap). Teachers measure reading fluency this way, but it normally needs an adult listening one-to-one.
 
+**Learn anything, for free.** Type any topic: Lumen finds an easy article (Simple English Wikipedia, no account, no cost) and runs a **learning journey**: what do you already know → read it part by part, with a checkpoint after each → explain it back in your own words → recap and flashcards.
+
+**Do your homework yourself, with a coach.** Paste a homework question. Lumen decodes it ("Evaluate" means weigh both sides and decide), suggests a shape and length, then takes the student through **five stages: understand, ideas, plan, write, review**. Each stage ends with a checkpoint about that stage, and while writing, the draft is hidden at each checkpoint so the student explains it from memory. It never writes the answer. A **writing record** (typed vs pasted, time spent, text copied from the source, checkpoints passed) goes to the teacher with the work, and teachers can turn pasting off. The **planner** splits homework and tests into small daily steps.
+
+**A tutor that uses every AI.** One chat screen for Claude, ChatGPT, Gemini, Llama, Mistral, DeepSeek and on-device AI, tried in priority order and falling back automatically when one hits its limit, with prompts tuned for each model family. It teaches step by step and gives hints, not homework answers. Students can also open a tuned prompt in their own Claude, ChatGPT or Gemini subscription. With no AI at all, it answers from Wikipedia, so it costs us nothing.
+
+**Built for schools.** A teacher creates a class and shares a code: no emails or passwords, and students give only a first name. Teachers set homework or classwork with a question, a reading and flashcards, then see each student's status, work record, reading fluency and answer, and send feedback.
+
 **Remember it.** Flashcards with spaced repetition, a quick quiz, and an Ask box for confusing sentences. Teachers can **share a reading and its flashcards as one link**, with no accounts and no server.
 
 **Stay focused and well.** Every focus session starts with "How are you feeling?". Stressed students get a shorter session and a guided breathing exercise first. The **Lumen Focus Shield** browser extension blocks distracting sites only during the session, showing a calm "this can wait" page with the time left. **Strict mode** allows only Lumen and the student's study tools. Need a break? A 15-second wait unlocks a 5-minute pause: enough friction to break the habit, without locking anyone out. The **Study Hub** keeps learning tools one click away, and **Progress** shows your streak, focus minutes, cards mastered, fluency trend and mood history.
@@ -31,6 +39,9 @@ About one in five students has a reading difficulty such as dyslexia, ADHD or lo
 Everything except the AI rewriting works **offline, with no account**, so Lumen still helps on a cheap Chromebook with bad Wi-Fi.
 
 ## How we built it
+- **Homework coach and checkpoints:** a pure-JavaScript engine (`coach.js`, unit tested) for decoding questions, generating stage checkpoints, detecting copying from the source with 6-word overlap, and tracking typed vs pasted text.
+- **Tutor:** browser-direct calls to each provider (keys never touch our server), automatic fallback on rate limits, refusals and timeouts, and per-family prompt formats (XML for Claude, sectioned Markdown for GPT, task-first for Gemini, numbered rules plus an example for small open models). It detects the newest model from each provider's model list.
+- **Classes:** a Vercel serverless function on Neon Postgres. Teacher keys and student tokens are stored only as SHA-256 hashes.
 - **Web app:** plain HTML, CSS and JavaScript modules with no build step, so it's fast on low-end devices. It's an installable web app with a service worker for offline use, and the library, progress and settings live in localStorage.
 - **Read-along coach:** the Web Speech recognition API plus our own forgiving word aligner. It matches spoken words to the text with fuzzy matching (recognizers mishear plurals and long words), marks skips, ignores filler words, and re-syncs after a skipped line by matching two words in a row. The aligner is unit tested.
 - **Read aloud:** Web Speech synthesis, one paragraph at a time, matching word-boundary events to on-screen words, with a timing fallback for voices that don't send them.
@@ -59,7 +70,7 @@ Accessibility is many small details that add up. Wellbeing features work better 
 - On-device AI, so smart rewriting works offline too.
 
 ## Built with
-javascript, html5, css3, web-speech-api, speech-recognition, chrome-extension, manifest-v3, declarativenetrequest, pdf.js, compression-streams, claude, anthropic-api, vercel, service-worker, localstorage
+javascript, html5, css3, postgresql, neon, wikipedia-api, openai-api, gemini-api, languagetool, web-speech-api, speech-recognition, chrome-extension, manifest-v3, declarativenetrequest, pdf.js, compression-streams, claude, anthropic-api, vercel, service-worker, localstorage
 
 ---
 
@@ -70,6 +81,7 @@ Record in Chrome with sound and the microphone on, and Focus Shield installed.
 2. **0:15 Find my reading style (25 s).** Welcome page, then "Find my reading style". Pick fonts and spacing quickly, then show the summary and "Use my style". The reader changes.
 3. **0:40 Read aloud and simplify (30 s).** Press Space: words light up. Simplify to Age 12 and show the key points. Double-click "chlorophyll" for its meaning.
 4. **1:10 Read-along coach (40 s).** Press Read along and read two sentences aloud, deliberately skipping a few words. Green words follow you, and skipped words are underlined. Stop: show words per minute, accuracy, words to practise, then "Add these words to my flashcards".
+4b. **Homework coach (40 s).** As a student in a class, open the teacher's homework. Show the question decoder and a checkpoint, a part being written, the draft hiding for the from-memory check, and the writing record. Then the teacher view with the record.
 5. **1:50 Focus (40 s).** Click Focus and choose "Stressed": a 15-minute session and breathing (show 5 seconds). Start. Open YouTube to show the calm block page with the timer. Open Khan Academy: it works. Show the extension popup's 15-second pause.
 6. **2:30 Share and progress (20 s).** Share the reading with a teacher link and open it in a new window. Then Progress: streak, focus chart, fluency line, moods.
 7. **2:50 Close (10 s).** "Lumen: read it your way, practise out loud, and stay focused. Free, private, and made for every student."
