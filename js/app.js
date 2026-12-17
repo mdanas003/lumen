@@ -933,3 +933,14 @@ ctx.pages.tutor = initTutor(ctx);
 ctx.pages.school = initSchool(ctx);
 $$("#modes button").forEach((b) => b.addEventListener("click", () => ctx.showPage(b.dataset.page)));
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// The Lumen logo is the Home button: back to the Read page with no reading open, which shows the welcome
+// screen (Find my reading style, sample lessons).
+$(".brand").addEventListener("click", (e) => {
+  e.preventDefault();
+  ctx.showPage("read");
+  state.currentId = null;
+  store.save();
+  render();
+  window.scrollTo(0, 0);
+});
