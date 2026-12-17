@@ -4,3 +4,4 @@
 .vercel/
 graphify-out/
 *.log
+.vercel

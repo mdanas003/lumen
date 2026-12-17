@@ -5,7 +5,8 @@
 ## Checklist
 - [ ] Register at ryzeapp.org/hackathon and copy your **Ryze submission ID**.
 - [ ] Click **Join hackathon** on ryzehacks.devpost.com.
-- [ ] Deploy (Vercel) and set `ANTHROPIC_API_KEY` so judges see the AI features. Offline mode still works without it.
+- [x] Deployed: https://lumen-woad-two.vercel.app
+- [ ] Set `ANTHROPIC_API_KEY` on Vercel so judges see the AI features. Offline mode still works without it.
 - [ ] Make the GitHub repo public (or add the judges), then paste the link.
 - [ ] Record the demo video (script below) and upload it to YouTube (unlisted is fine).
 - [ ] Add 3–5 screenshots: the welcome page, the dyslexia preset with the ruler, the simplified version with key points, a flashcard, the quiz result.

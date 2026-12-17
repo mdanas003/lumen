@@ -1,0 +1,8 @@
+tests
+.claude
+dev-server.mjs
+docs
+PLAN.md
+HANDOFF.md
+CLAUDE.md
+*.log
