@@ -7,9 +7,9 @@
 - [ ] Click **Join hackathon** on ryzehacks.devpost.com.
 - [x] Deployed: https://lumen-woad-two.vercel.app
 - [ ] Set `ANTHROPIC_API_KEY` on Vercel so judges see the AI features. Offline mode still works without it.
-- [ ] Decide on repo visibility (public or shared with judges), then paste the link.
+- [x] Repo is public: https://github.com/mdanas003/lumen (paste this link in Devpost).
 - [ ] Install Focus Shield in your own Chrome (https://lumen-woad-two.vercel.app/shield.html) for the video.
-- [ ] Record the demo video (script below) and upload it to YouTube (unlisted is fine).
+- [ ] Record the demo video (stepwise script: `docs/DEMO-SCRIPT.md`; full setup: `docs/DEMO-GUIDE.md`) and upload it to YouTube (unlisted is fine).
 - [ ] Screenshots: the reading-style wizard, the dyslexia reader with the ruler, read-along with green and underlined words plus its results, the Focus Shield block page, and the progress dashboard.
 - [ ] Track: **Accessible Education**. Fill in the form fields below and paste your Ryze ID.
 

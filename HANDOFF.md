@@ -2,6 +2,11 @@
 
 ## Laptop
 
+### 2026-12-17 (late night 3: repo public, demo script)
+- **Done:** made `mdanas003/lumen` **public** (`gh repo edit --visibility public`) after scanning the full git history for keys, connection strings and `.env` files (none found). Added `docs/DEMO-SCRIPT.md`, a one-page 10-step DO/SAY script with the exact checkpoint text. `docs/SUBMISSION.md` checklist now has the repo link and points to the script. Global `~/.claude/CLAUDE.md` project list updated to say the repo is public.
+- **Decided:** user asked to make the repo public now.
+- **Next (user):** record from `docs/DEMO-SCRIPT.md`, upload, and submit on Devpost with the repo link, video link and Ryze ID before Dec 18 13:15 IST.
+
 ### 2026-12-17 (late night 2: demo guide and one-click demo class)
 - **Done:** `js/school.js` gained `/#demo` (also on hashchange): after a confirm it creates class "Year 8 Science" (Ms Rao, Lumen Demo School), assigns homework "How do plants make food?" (noPaste, photosynthesis reading + 6 cards) and classwork "Read: photosynthesis", joins sample classmates Asha (own work, viva strong), Ravi (64% pasted, viva unclear), Mia (started), and joins this device as student "Sam" plus teacher; old demo entries on the device are replaced. `sw.js` cache `lumen-v5`. Deployed to prod and checked live. New `docs/DEMO-GUIDE.md`: setup (clean Chrome profile, Focus Shield, `/#demo`, mic), a 9-scene script with voiceover, clicks and the exact text that passes every homework checkpoint offline (tested end to end: all stages, Talk it through "Explained it well", submit). `docs/SUBMISSION.md` links the guide; README links `/#demo`. Deck: teacher slide now matches the demo class, cover note has no name placeholder.
 - **Found:** offline Talk-it-through questions come from the draft: Q1 quotes the 2nd sentence, Q2 asks about "energy" for the guide's answer. Test classes created while checking were deleted from Neon (0 classes left). The guide recommends recording in offline mode so the questions match.
