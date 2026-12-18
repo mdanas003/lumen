@@ -14,7 +14,7 @@
 - [ ] Track: **Accessible Education**. Fill in the form fields below and paste your Ryze ID.
 
 ## Tagline (short description)
-Read, hear, practise and focus: an accessible study companion that adapts any reading to every student.
+Read it your way, learn it yourself: a free study companion that adapts every reading to the student and makes sure the homework is really theirs.
 
 ## Inspiration
 About one in five students has a reading difficulty such as dyslexia, ADHD or low vision, and millions more study in a second language. They get the same dense PDFs as everyone else, then try to study on the same device that holds YouTube, Instagram and TikTok. The tools that help are scattered across paid apps, and the most powerful one, an adult listening to you read aloud and helping with the words you stumble on, is something most students rarely get. We wanted to put all of it in one free place.
@@ -66,8 +66,8 @@ Accessibility is many small details that add up. Wellbeing features work better 
 
 ## What's next for Lumen
 - Publish Focus Shield to the Chrome Web Store, and build an Android app that blocks distracting **apps** during focus.
-- An opt-in teacher view of class reading fluency over time.
-- On-device AI, so smart rewriting works offline too.
+- Pilot Lumen with real teachers and measure reading fluency and homework completion over a term.
+- On-device AI, so the tutor and smart rewriting work offline too.
 
 ## Built with
 javascript, html5, css3, postgresql, neon, wikipedia-api, openai-api, gemini-api, languagetool, web-speech-api, speech-recognition, chrome-extension, manifest-v3, declarativenetrequest, pdf.js, compression-streams, claude, anthropic-api, vercel, service-worker, localstorage
