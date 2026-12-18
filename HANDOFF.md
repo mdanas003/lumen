@@ -2,6 +2,11 @@
 
 ## Laptop
 
+### 2026-12-18 (submission)
+- **Done:** refreshed the tagline and "What's next" in `docs/SUBMISSION.md` (commit `9bce686`). Gave the user the Devpost submission steps.
+- **Found:** the Neon DB holds 12 "Year 8 Science" demo classes from the user's recording runs (and possibly one or two from an interrupted test of mine); harmless, can be deleted after judging. `js/school.js` has an **uncommitted, untested** change: re-running `/#demo` also clears old demo homework and its reading from the device. Test it before committing, or discard it.
+- **Next (user):** submit on Devpost before Dec 18 13:15 IST with the video link, the repo link and the Ryze ID.
+
 ### 2026-12-17 (late night 4: Home button, speech errors)
 - **Done:** the Lumen logo now goes Home (Read page, no reading open, so the welcome screen with "Find my reading style" shows); before, the welcome screen couldn't be reached once a reading was open. Speech errors explained by `speechErrorMessage` in `js/learn.js` (used by read-along and dictation, which used to fail silently). sw cache `lumen-v7`. Deployed.
 - **Found:** Chrome's speech recognition reports `network` in browsers without Google's speech service (Chromium, Brave, Opera, the Claude app's browser pane), even when online. On-device recognition (`processLocally`) reported unavailable in the pane. Record the demo in Google Chrome or Microsoft Edge.
